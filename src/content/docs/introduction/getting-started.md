@@ -47,7 +47,7 @@ Continue with [Windows & Tiling](/desktop/windows/), [Overview & Launcher](/desk
 
 ## Explore Knave UI
 
-Knave UI (`0.0.1`) runs independently of the Knave desktop on any Wayland or X11 session. Run the widget gallery from a checkout of [Knave UI](https://github.com/knave-de/knave-ui):
+Knave UI (`0.0.2`) runs independently of the Knave desktop on any Wayland or X11 session. Run the widget gallery from a checkout of [Knave UI](https://github.com/knave-de/knave-ui):
 
 ```sh
 git clone https://github.com/knave-de/knave-ui.git

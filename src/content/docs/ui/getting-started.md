@@ -16,12 +16,12 @@ Its source in `crates/knave-app/examples/widget-gallery.rs` serves as a referenc
 
 ## Create a small application
 
-Create a Rust binary project with `cargo new counter`, then add the published crates to `Cargo.toml`:
+Create a Rust binary project with `cargo new counter`, then add the published crates from [crates.io](https://crates.io/crates/knave-app) to `Cargo.toml` (API docs on [`docs.rs/knave-app`](https://docs.rs/knave-app) and [`docs.rs/knave-ui`](https://docs.rs/knave-ui)):
 
 ```toml
 [dependencies]
-knave-app = "0.0.1"
-knave-ui = "0.0.1"
+knave-app = "0.0.2"
+knave-ui = "0.0.2"
 ```
 
 Replace `src/main.rs` with:

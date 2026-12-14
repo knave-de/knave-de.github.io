@@ -44,4 +44,4 @@ Parts accept `background`/`background-color`, `color`, `opacity`, border widths/
 
 `canvas`, `surface`, `modal-overlay`, and `tooltip` are global auxiliary selectors (no classes, IDs, ancestors, or states). All support backgrounds; `tooltip` also supports text properties, padding, corner radii, and `box-shadow`.
 
-[Source: theme selector reference](https://github.com/knave-de/knave-ui/blob/master/docs/architecture/theme-selectors.md)
+Continue with [Properties and values](/css/properties/), [Pseudo-classes and states](/css/states/), [Theme variables](/css/variables/), and [Cascade and inheritance](/css/cascade/).

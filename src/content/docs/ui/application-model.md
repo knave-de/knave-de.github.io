@@ -9,9 +9,9 @@ Knave UI separates application state, the retained UI tree, rendering, and the w
 | Crate / Layer | Responsibility |
 | --- | --- |
 | Your application | Owns state, implements `Application`, and handles actions. |
-| `knave-ui` | Retained `Scene`, element tree, layout, CSS engine, and input state. |
-| `knave-renderer` | Paints display commands with `wgpu` and shapes text with `glyphon`. |
-| `knave-app` | Single-window `winit` host, clipboard, IME, file drops, and live theme updates. |
+| [`knave-ui`](https://crates.io/crates/knave-ui) ([API](https://docs.rs/knave-ui)) | Retained `Scene`, element tree, layout, CSS engine, and input state. |
+| [`knave-renderer`](https://crates.io/crates/knave-renderer) ([API](https://docs.rs/knave-renderer)) | Paints display commands with `wgpu` and shapes text with `glyphon`. |
+| [`knave-app`](https://crates.io/crates/knave-app) ([API](https://docs.rs/knave-app)) | Single-window `winit` host, clipboard, IME, file drops, and live theme updates. |
 
 ## Lifecycle and `Application` hooks
 
