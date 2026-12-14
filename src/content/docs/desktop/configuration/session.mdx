@@ -2,85 +2,51 @@
 title: System, Notifications & Session
 ---
 
-import { Tabs, TabItem } from '@astrojs/starlight/components';
-
-Configure notifications, idle locking, accessibility preferences, Quick Settings defaults, login startup apps, Overview dock pins, and session policies under **System** in Knave Settings.
+Configure notifications, idle locking, accessibility preferences, Quick Settings defaults, login startup apps, Overview dock pins, and session options under **System** in **Knave Settings**.
 
 ## Notifications
 
-Under **Notifications** in Knave Settings (`[notifications]`):
+![Knave Settings Notifications page](../../../../assets/screenshots/settings-notifications.png)
 
-| Setting | Default | Range / Meaning |
-| --- | --- | --- |
-| `enabled` | `true` | Enable Knave's notification service (yields if another daemon owns the bus) |
-| `history_limit` | `200` | `1`–`500` stored notifications |
-| `history_days` | `7` | `1`–`365` days to keep history |
-| `banner_timeout_ms` | `6000` | `1000`–`60000` ms before banners expire |
-| `max_banners` | `3` | `1`–`3` simultaneous banners |
-| `critical_in_dnd` | `false` | Show critical banners during Do Not Disturb |
+- Toggle **Enabled** (Knave automatically yields if another daemon owns the notifications bus), **Critical in dnd**, **Banner timeout ms** (`1000–60000`), **Max banners** (`1–3`), **History limit** (`1–500`), and **History days** (`1–365`).
+- Under **Add a policy by application ID**, enter an app ID and click **Add policy** to toggle **Enabled** or **Banners** for that specific app.
 
-Add per-application rules in Settings (under **Add a policy by application ID**) or in TOML:
+## Screen lock
 
-```toml
-[notifications.app."org.example.App"]
-enabled = true
-banners = false
-```
+![Knave Settings Screen lock page](../../../../assets/screenshots/settings-screen-lock.png)
 
-*Requires a session restart when enabling/disabling the notification service.*
+Set **Lock after inactivity (0–86400 s)** (default `600` s) and **Turn displays off while locked (0–86400 s)** (default `60` s). Set either to `0` to disable that timer. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> locks immediately.
 
-## Screen lock & accessibility
+## Accessibility
 
-- **Screen lock (`[compositor]`):** `idle_lock_seconds` (`0`–`86400`, default `600` s) and `locked_power_off_seconds` (`0`–`86400`, default `60` s). Set either to `0` to disable that timer.
-- **Accessibility & portal (`[portal]`):** `color_scheme` (`0` follow theme, `1` dark, `2` light), `accent_color` (default `"0.21,0.52,0.89"`), `high_contrast` (`false`), and `reduced_motion` (`false` — exported to portal apps and also applied to Villain workspace transitions).
+![Knave Settings Accessibility page](../../../../assets/screenshots/settings-accessibility.png)
+
+Configure **Reduced motion** (shared with portal apps and applied to workspace transitions), **Request high contrast in apps**, **App color scheme in System mode** (`No preference`, `Dark`, `Light`), and **App accent (R, G, B from 0 to 1)**.
 
 ## Quick settings
 
-Open **Quick settings** in Knave Settings or edit `[quick_settings]`:
+![Knave Settings Quick settings page](../../../../assets/screenshots/settings-quick-settings.png)
 
-```toml
-[quick_settings]
-charge_limit = 80   # optional, 50–100% when battery charge limit is supported
+Expand **Night light** to configure **Enabled**, **Color temperature (K)**, and optional **Start** / **End** times in minutes after midnight (leave both blank for manual toggling from Quick Settings). **Charge limit (optional)** accepts `50–100%` when supported by your battery hardware.
 
-[quick_settings.night_light]
-enabled = false
-temperature = 4000
-# Optional local minutes after midnight (omit both for manual toggle):
-# start = 1140      # 19:00
-# end = 420         # 07:00
-```
-
-## Startup, dock & advanced session settings
+## Startup & dock
 
 ![Knave Settings Startup & dock page](../../../../assets/screenshots/settings-startup.png)
 
-<Tabs>
-  <TabItem label="Knave Settings">
-    - **Open at login:** Pick installed apps to launch once Shell and the compositor are ready.
-    - **Overview dock:** Pin and reorder applications (`Up` / `Down` / `Unpin`) in the Overview dock.
-    - **Advanced session settings:** Expand the disclosure at the bottom for bar/Overview service toggles, portal enablement, session backend, restart policy, and environment file.
-  </TabItem>
-  <TabItem label="config.toml">
-    ```toml
-    [shell]
-    pinned_apps = ["de.knave.Settings.desktop", "knave-notepad.desktop"]
-    start_bar = true
-    start_overview_service = true
+- **Open at login:** Click **Add app** to pick installed desktop applications to launch when your session starts.
+- **Overview dock:** Click **Pin app** and use **Up** / **Down** / **Unpin** to organize pinned apps in Overview.
+- **Advanced session settings:** Expand this disclosure to toggle **Start bar**, **Start overview service**, **Enable desktop portal at login**, **Restart on failure**, **Backend** (`Auto`, `Tty`, `Winit`), and **Environment file**.
 
-    [portal]
-    enabled = true
+## What requires manual file editing
 
-    [session]
-    backend = "auto"             # "auto", "tty", or "winit"
-    restart_on_failure = true
+The remaining items cannot be authored directly in Knave Settings and live in plain files:
 
-    [[session.startup]]
-    command = ["nm-applet"]      # executable + args (no shell expansion; max 64)
+- **Non-`.desktop` startup commands with custom CLI flags** in `~/.config/knave/config.toml` (up to 64 commands; no shell expansion):
+  ```toml
+  [[session.startup]]
+  command = ["nm-applet", "--indicator"]
+  ```
+- **Session environment variables:** Add `KEY=VALUE` lines to `~/.config/knave/environment` (or the path set under **Advanced session settings → Environment file**).
+- **System-wide defaults:** Administrator defaults live in `/etc/xdg/knave/config.toml` (read-only to Knave Settings).
 
-    [compositor]
-    environment_file = "environment"
-    ```
-  </TabItem>
-</Tabs>
-
-**Reload vs. restart:** `pinned_apps`, screen lock timeouts, portal appearance preferences, and Quick Settings options apply live with `knave reload`. `[[session.startup]]`, `[shell].start_bar`, `[shell].start_overview_service`, `[session].backend`, `[session].restart_on_failure`, `[portal].enabled`, and `[compositor].environment_file` apply at the next session login.
+**Live reload vs. next login:** Dock pins, screen lock timers, accessibility preferences, and Quick Settings options apply with **Save & reload** (`knave reload`). Notification service enablement, startup commands, **Advanced session settings**, and environment file edits take effect at your next login.

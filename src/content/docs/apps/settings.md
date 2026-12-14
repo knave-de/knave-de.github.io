@@ -26,6 +26,7 @@ Use `--system` for `/usr/local` (or set `PREFIX` for another prefix). User insta
 
 ## How Settings saves changes
 
+- **Layered config, user-only writes:** Knave Settings reads the merged system and user configuration, writes only user overrides to `~/.config/knave/config.toml`, and leaves system configuration files read-only.
 - **Save & reload** validates your draft, takes a brief advisory lock on `config.toml`'s parent directory, preserves existing comments, symlinks, and unrecognized keys, and applies live changes with `knave reload`. Conflicting edits made externally to the same section are rejected cleanly rather than overwritten.
 - **Revert** discards unsaved draft changes back to the loaded file.
 - **Interactive helpers:** Import PNG or JPEG wallpapers with a live fit preview, pick installed `.desktop` apps for startup, dock pins, or window rules, and detect libinput devices live.

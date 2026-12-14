@@ -17,8 +17,8 @@ git clone https://github.com/knave-de/xdg-desktop-portal-knave.git
 ```
 
 - `--user` installs `knave` into `~/.local/bin` and theme wallpapers into `~/.local/share/knave/themes/knave/wallpapers`.
-- `--system` installs to `/usr/local` and requests `sudo` when needed.
-- `--prefix /path` targets a custom installation prefix.
+- `--system` installs to `/usr/local`, registers `/usr/share/wayland-sessions/knave.desktop` so display managers offer **Knave** as a login session, and requests `sudo` when needed.
+- `--prefix /path` targets a custom installation prefix (`--user` and `--prefix` leave the display-manager entry unregistered).
 
 ### Install companion apps
 

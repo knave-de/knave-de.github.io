@@ -6,7 +6,9 @@ The `knave` command validates configuration, reloads live settings, inspects com
 
 ## Screenshots
 
-Capture a region, the focused output, or the focused window to disk or directly to the clipboard:
+Knave binds screenshot shortcuts by default (<kbd>Print</kbd>, <kbd>Shift</kbd>+<kbd>Print</kbd>, and <kbd>MOD</kbd>+<kbd>Print</kbd> save to `Pictures/Screenshots`; adding <kbd>Ctrl</kbd> copies to the clipboard—see [Keyboard Shortcuts](/desktop/shortcuts/#screenshots)).
+
+You can also trigger captures from the CLI or scripts:
 
 ```sh
 knave dispatch screenshot region clipboard
@@ -18,19 +20,7 @@ knave dispatch screenshot window clipboard
 - **Targets:** `region` (interactive selection), `output` (focused monitor), `window` (focused window).
 - **Destinations:** `save` writes a PNG under `Pictures/Screenshots` (respecting your configured XDG Pictures directory); `clipboard` copies the image without writing a file.
 
-Screenshot keybindings are unbound by default. Add shortcuts in **Knave Settings → Shortcuts** or `~/.config/knave/config.toml`:
-
-```toml
-[[compositor.bind]]
-keys = "PRINT"
-dispatch = "screenshot"
-args = ["region", "save"]
-
-[[compositor.bind]]
-keys = "CTRL+PRINT"
-dispatch = "screenshot"
-args = ["region", "clipboard"]
-```
+Customize or override any screenshot shortcut in **Knave Settings → Shortcuts**.
 
 ## Configuration & session commands
 

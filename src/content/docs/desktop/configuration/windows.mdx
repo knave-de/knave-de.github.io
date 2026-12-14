@@ -2,98 +2,51 @@
 title: Windows, Workspaces & Rules
 ---
 
-import { Tabs, TabItem } from '@astrojs/starlight/components';
+Configure window decorations, layout behavior, borders, gaps, visual effects, workspaces, and per-application placement rules under **Desktop** in **Knave Settings**.
 
-Configure titlebars, master-stack layout, gaps, borders, window effects, workspaces, and per-app placement rules under **Desktop → Windows**, **Workspaces**, and **Window rules** in Knave Settings.
+## Windows
 
-## Titlebars & behavior
+### Titlebar & behavior
 
-Open **Windows** in Knave Settings and switch between **Titlebar** and **Behavior**:
+![Knave Settings Windows Titlebar tab](../../../../assets/screenshots/settings-windows.png)
 
-| Control | TOML key | Default | Values / Notes |
-| --- | --- | --- | --- |
-| Show compositor titlebars | `[compositor.titlebar].enabled` | `true` | `false` hides Villain's SSD titlebars while keeping SSD negotiation active (`knave reload`) |
-| GTK titlebar buttons | `[session].window_controls` | `"auto"` | `"auto"` follows titlebars; `"standard"` (`:minimize,maximize,close`); `"none"` (`:`) |
-| Focus cycle order | `[compositor].focus_cycle_order` | `"layout"` | `"layout"` (master then stack) or `"mru"` (most recently used) |
-| Switch to new window's workspace | `[compositor].switch_to_new_window_workspace` | `true` | Follow workspace placement rules when windows open |
-| Master width (%) | `[compositor].master_percent` | `50` | `10`–`90`; temporary per-workspace drag/shortcut overrides survive reload until reset |
+- **Show compositor titlebars:** Choose **Inherit**, **Enabled**, or **Disabled**. Disabling hides Villain's server-side titlebars while keeping server-side decoration negotiation active so capable apps stay borderless without drawing fallback client titlebars.
+- **GTK titlebar buttons:** Independently choose **Inherit** (follows compositor titlebars), **Auto**, **Standard** (`:minimize,maximize,close`), or **None** (`:`).
 
-## Borders, gaps & window effects
+![Knave Settings Windows Behavior tab](../../../../assets/screenshots/settings-windows-behavior.png)
 
-Under **Windows**, the **Borders & gaps**, **Active windows**, **Inactive windows**, and **By layout** tabs configure `[compositor.appearance]`.
+- **Window switching order:** Switch between **Layout order** (master then stack) and **Most recently used** for focus cycling (<kbd>MOD</kbd>+<kbd>Tab</kbd>).
+- **Follow new windows to their assigned workspace:** Automatically switch workspaces when a newly opened window matches a workspace rule.
+- **Master width (10–90%):** Default width share for the master tile (`50%` by default). Dragging a divider or pressing <kbd>MOD</kbd>+<kbd>Ctrl</kbd>+<kbd>Left</kbd>/<kbd>Right</kbd> creates a temporary per-workspace override until reset or restart.
 
-| Table / Setting | Default | Notes |
-| --- | --- | --- |
-| `gaps.outer`, `gaps.inner` (`top`, `right`, `bottom`, `left`) | `6` px | Inner gaps from adjacent tiles sum to `12` px; valid `0`–`4096` |
-| `border.width` (`top`, `right`, `bottom`, `left`) | `2` px | Valid `0`–`128` |
-| `border.radius` (`top_left`, `top_right`, `bottom_right`, `bottom_left`) | `3` px | Valid `0`–`4096` |
-| `focused` / `unfocused` `opacity` | `100` | Integer percentage `0`–`100` |
-| `focused` / `unfocused` `border_color` | Theme default | Per-edge `#RRGGBB` or `#RRGGBBAA` overrides |
-| `focused` / `unfocused` `blur` | `enabled = false` | `radius = 8`, `passes = 1` |
-| `focused` / `unfocused` `shadows` (`top`, `right`, `bottom`, `left`) | `enabled = false` | `color`, `blur_radius`, `spread`, `offset_x`, `offset_y` |
-| `views.tiled`, `views.floating` | All `true` | Independently toggle `gaps`, `borders`, `radius`, `shadows`, `opacity`, `blur` |
-| `views.maximized` | All `false` | Opt in per effect on maximized windows (uses outer gaps only) |
+### Borders, gaps & window effects
 
-<details>
-<summary>Example: rounded corners, inactive transparency, and maximized effects</summary>
+![Knave Settings Windows Borders & gaps tab](../../../../assets/screenshots/settings-windows-borders.png)
 
-```toml
-[compositor.appearance.border.radius]
-top_left = 10
-top_right = 10
-bottom_right = 10
-bottom_left = 10
+- **Borders & gaps:** Configure **Border thickness (px)**, **Corner radius (px)**, **Gaps between tiled windows (px per side)** (`6` px per side by default = `12` px between adjacent tiles), and **Additional gaps at the screen edge (px)** independently per edge or corner.
 
-[compositor.appearance.unfocused]
-opacity = 90
+![Knave Settings Windows Active windows tab](../../../../assets/screenshots/settings-windows-effects.png)
 
-[compositor.appearance.views.maximized]
-gaps = true
-borders = true
-radius = true
-```
-
-</details>
+- **Active windows & Inactive windows:** Set independent **Opacity** (`0–100`), per-edge **Border color** (`#RRGGBB` or `#RRGGBBAA`), **Blur** (`Enabled`, `Passes`, `Radius`), and per-edge **Shadows** (`Enabled`, color, blur radius, spread, offsets).
+- **By layout:** Independently enable or disable gaps, borders, radius, shadows, opacity, and blur for **Tiled**, **Floating**, and **Maximized** windows (maximized effects default to off).
 
 ## Workspaces
 
-Open **Workspaces** in Knave Settings, or edit `[compositor.workspace]`:
+![Knave Settings Workspaces page](../../../../assets/screenshots/settings-workspaces.png)
 
-```toml
-[compositor.workspace]
-predefined = 3     # 1–4095 fixed workspaces (default: 1)
-skip_empty = true  # skip empty slots on next/previous shortcuts and swipes (default: false)
-```
+- **Permanent workspaces (1–4095):** Number of fixed workspaces kept permanently available (`1` by default); dynamic workspaces still grow past this count as needed.
+- **Skip empty:** When enabled, next/previous workspace shortcuts and three-finger horizontal swipes skip empty workspaces.
 
 ## Window rules
 
-![Knave Settings Window rules page](../../../../assets/screenshots/settings-windows.png)
+Rules run once when a window opens. **By application** rules apply first, followed by **By window title or ID** rules in list order.
 
-Rules run once when a window opens (`apply = "on_open"`). **By application** entries apply first, followed by **By window title or ID** rules in file order; later rules override only the fields they set.
+![Knave Settings Window rules By application tab](../../../../assets/screenshots/settings-window-rules.png)
 
-<Tabs>
-  <TabItem label="Knave Settings">
-    - **By application:** Click **Choose app** to pick from installed apps or **Add by window ID**, then set placement (`tiled` / `floating`), `center`, `stay_on_top`, or target `workspace`.
-    - **By window title or ID:** Match combinations of `app_id`, `title_contains`, and `title_regex` (all specified conditions must match).
-  </TabItem>
-  <TabItem label="config.toml">
-    ```toml
-    [compositor.window_rules]
-    apply = "on_open"
+- **By application:** Click **Choose app** to select an installed application (or **Add by window ID**), then configure **Placement** (`Tiled` / `Floating`), **Center**, **Stay on top**, and **Workspace**. Workspace targets must fall within your configured **Permanent workspaces** count.
 
-    [[compositor.window_rules.application]]
-    app_id = "firefox"
-    workspace = 3
+![Knave Settings Window rules By window title or ID tab](../../../../assets/screenshots/settings-window-rules-specific.png)
 
-    [[compositor.window_rules.rule]]
-    name = "Picture-in-Picture"
-    [compositor.window_rules.rule.match]
-    app_id = "firefox"
-    title_regex = '(?i)picture[\s-]*in[\s-]*picture'
-    [compositor.window_rules.rule.set]
-    placement = "floating"
-    center = true
-    stay_on_top = true
-    ```
-  </TabItem>
-</Tabs>
+- **By window title or ID:** Click **Add window rule**, expand **Match windows by** (**Window app ID**, **Title contains**, **Title regex** — every specified condition must match), and set options under **Apply these settings**.
+
+*Tip:* Run `knave windows` in a terminal to inspect the exact `app_id` and title of open windows.

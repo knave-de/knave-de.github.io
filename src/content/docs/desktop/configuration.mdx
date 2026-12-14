@@ -2,37 +2,45 @@
 title: Configuration
 ---
 
-Use **Knave Settings** as your primary way to configure the desktop, or edit `config.toml` directly for manual workflows and versioned dotfiles.
+Configure Knave through **Knave Settings**. Open **Knave Settings** from the Overview launcher (or run `knave-settings`), adjust options visually, and click **Save & reload** to apply live changes.
 
-## Configure with Knave Settings
+## Layered configuration & safe saves
 
-Open **Knave Settings** from the Overview launcher (or run `knave-settings`). When you click **Save & reload**, Settings validates your changes, writes `config.toml` atomically while preserving comments and unrecognized keys, and applies live updates with `knave reload`.
+Knave loads configuration in three layers (highest priority wins; tables merge recursively and arrays replace lower-priority arrays):
 
-See [Knave Settings](/apps/settings/) for an overview of the app.
+1. **Built-in defaults**
+2. **System configuration** under `$XDG_CONFIG_DIRS` (defaults to `/etc/xdg/knave/config.toml`, read-only to Settings)
+3. **User configuration** at `~/.config/knave/config.toml` (or `$XDG_CONFIG_HOME/knave/config.toml`)
 
-## Edit `config.toml` directly
+Setting `KNAVE_CONFIG` overrides this lookup with a single isolated file without layering.
 
-1. Locate your configuration file with `knave config path` (defaults to `~/.config/knave/config.toml`; overridden by `KNAVE_CONFIG`, then `$XDG_CONFIG_HOME/knave/config.toml`).
-2. Create a starter file if none exists: `knave config init`. Do not repeat existing TOML table headers such as `[compositor]`—add keys inside the existing table instead.
-3. Validate edits before applying them: `knave config check`.
-4. Apply live changes in a running session with `knave reload`.
+When you click **Save & reload**, Knave Settings validates your changes against system layers, writes only your user overrides atomically to `~/.config/knave/config.toml` (preserving comments and unrecognized keys), and runs `knave reload`.
+
+## When to edit `config.toml` directly
+
+Almost every desktop, input, bar, window, and appearance setting lives in **Knave Settings**. Edit files manually only when you need:
+
+- **Non-`.desktop` startup commands with custom arguments:** `[[session.startup]]` in `~/.config/knave/config.toml` (see [System, Notifications & Session](/desktop/configuration/session/#what-requires-manual-file-editing)).
+- **Session environment variables:** `KEY=VALUE` lines in `~/.config/knave/environment` (or the file chosen in **Advanced session settings → Environment file**).
+- **System-wide defaults:** Administrator configuration in `/etc/xdg/knave/config.toml`.
+- **Custom CSS themes:** Stylesheets under `~/.local/share/knave/themes/<theme>/` (see [Shell Styling](/desktop/styling/getting-started/)).
+- **Dotfile workflows or isolated testing:** Use `knave config path`, `knave config init`, `knave config check`, `knave config print`, and `knave reload` (and `knave session check` after changing system configuration).
 
 <details>
-<summary>How reload and startup recovery work</summary>
+<summary>How live watch and login recovery work</summary>
 
-- Knave watches the config file's parent directory (and resolved symlink target) with a 250 ms debounce. Invalid or temporarily missing files keep active settings in place.
-- Changes deferred while the screen is locked require `knave reload` after unlocking.
-- Startup, shell-service enablement, and session backend settings apply at the next login.
-- Successful logins save a last-good snapshot under `$XDG_STATE_HOME/knave`; if `config.toml` fails validation at login, Knave falls back to that snapshot (or defaults) and skips startup commands so you can repair your file.
+- Knave watches `~/.config/knave/config.toml`'s parent directory (and resolved symlink target) with a 250 ms debounce. Invalid or temporarily missing files leave active settings running.
+- Changes deferred while the screen is locked apply when you run `knave reload` after unlocking.
+- Successful logins save a last-good snapshot under `$XDG_STATE_HOME/knave`; if `config.toml` fails validation at login, Knave falls back to that snapshot (or defaults) and skips startup commands so you can fix the file.
 
 </details>
 
 ## Configuration pages
 
-Each guide mirrors **Knave Settings** and maps controls directly to `config.toml` keys:
+Each guide follows **Knave Settings**' navigation directly:
 
-- [Appearance, Display & Status Bar](/desktop/configuration/appearance/) — theme mode, contrast, chroma, wallpaper, display scale, and status bar layout.
-- [Windows, Workspaces & Rules](/desktop/configuration/windows/) — titlebars, master-stack layout, gaps, borders, shadows, blur, workspaces, and per-app rules.
-- [Input, Keyboard, Shortcuts & Gestures](/desktop/configuration/input/) — touchpad/mouse policies, per-device overrides, XKB layouts, bindings, and swipes.
-- [System, Notifications & Session](/desktop/configuration/session/) — notifications, screen lock, accessibility portal, Night Light, startup apps, dock, and session options.
+- [Appearance, Display & Status Bar](/desktop/configuration/appearance/) — theme mode, contrast, chroma, wallpaper, display scale, and status bar modules.
+- [Windows, Workspaces & Rules](/desktop/configuration/windows/) — titlebars, master-stack layout, borders, gaps, window effects, workspaces, and per-app rules.
+- [Input, Keyboard, Shortcuts & Gestures](/desktop/configuration/input/) — touchpad/mouse policies, per-device overrides, XKB layouts, custom bindings, and swipes.
+- [System, Notifications & Session](/desktop/configuration/session/) — notifications, screen lock, accessibility, Quick Settings, startup/dock, and manual TOML-only options.
 - [Shell Styling](/desktop/styling/getting-started/) — custom CSS theme stylesheets for Knave Shell surfaces.

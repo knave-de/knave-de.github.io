@@ -22,13 +22,13 @@ Knave arranges windows automatically into a **master-stack** layout so new windo
 | Move window with pointer | <kbd>MOD</kbd>+<kbd>Left Drag</kbd> | Moves floating windows; swaps tiled drop targets |
 | Close focused window | <kbd>MOD</kbd>+<kbd>Q</kbd> | Requests graceful close |
 
-Moving the pointer also focuses the window underneath by default (`focus_follows_mouse = true`). `MOD` defaults to <kbd>Super</kbd> and can be changed to <kbd>Alt</kbd> in Settings.
+Moving the pointer also focuses the window underneath by default (**Focus follows mouse** in **Knave Settings → Input & devices**). `MOD` defaults to <kbd>Super</kbd> and can be changed to <kbd>Alt</kbd> in **Knave Settings → Shortcuts**.
 
 ## Resizing
 
 - **Drag dividers or edges directly:** Drag the gap between master and stack, a horizontal stack divider (resizes only its two neighbors), or any floating window edge/corner with a plain left-click drag.
 - **Pointer resize shortcut:** Hold <kbd>MOD</kbd>+<kbd>Right Drag</kbd> anywhere on a window to resize a floating window from its nearest corner or adjust the master split for tiled windows.
-- **Keyboard split adjustment:** Press <kbd>MOD</kbd>+<kbd>Ctrl</kbd>+<kbd>Left</kbd> / <kbd>Right</kbd> to step the master width by ±5%, or <kbd>MOD</kbd>+<kbd>Ctrl</kbd>+<kbd>R</kbd> to reset to `master_percent`.
+- **Keyboard split adjustment:** Press <kbd>MOD</kbd>+<kbd>Ctrl</kbd>+<kbd>Left</kbd> / <kbd>Right</kbd> to step the master width by ±5%, or <kbd>MOD</kbd>+<kbd>Ctrl</kbd>+<kbd>R</kbd> to reset to your configured **Master width**.
 
 ## Floating, maximize, and minimize
 

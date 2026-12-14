@@ -2,7 +2,7 @@
 title: Keyboard Shortcuts
 ---
 
-`MOD` defaults to <kbd>Super</kbd> and can be changed to <kbd>Alt</kbd> in **Knave Settings → Shortcuts** (`compositor.modkey`). Custom entries in `[[compositor.bind]]` replace only defaults with the same key combination.
+`MOD` defaults to <kbd>Super</kbd> and can be changed to <kbd>Alt</kbd> in **Knave Settings → Shortcuts**. Custom entries override only matching defaults; unmentioned shortcuts stay active.
 
 ## Desktop & system
 
@@ -11,6 +11,17 @@ title: Keyboard Shortcuts
 | <kbd>MOD</kbd> | Toggle Overview & launcher |
 | <kbd>MOD</kbd>+<kbd>Return</kbd> | Launch terminal (`kitty`) |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> | Lock screen |
+
+## Screenshots
+
+| Shortcut | Action |
+| --- | --- |
+| <kbd>Print</kbd> | Capture region to `Pictures/Screenshots` |
+| <kbd>Shift</kbd>+<kbd>Print</kbd> | Capture focused output to `Pictures/Screenshots` |
+| <kbd>MOD</kbd>+<kbd>Print</kbd> | Capture focused window to `Pictures/Screenshots` |
+| <kbd>Ctrl</kbd>+<kbd>Print</kbd> | Copy region screenshot to clipboard |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Print</kbd> | Copy focused output screenshot to clipboard |
+| <kbd>MOD</kbd>+<kbd>Shift</kbd>+<kbd>Print</kbd> | Copy focused window screenshot to clipboard |
 
 ## Windows & layout
 
@@ -52,4 +63,4 @@ title: Keyboard Shortcuts
 | <kbd>XF86MonBrightnessUp</kbd> / <kbd>XF86MonBrightnessDown</kbd> | Increase / decrease display brightness |
 | <kbd>XF86AudioPlay</kbd> / <kbd>Pause</kbd> / <kbd>Next</kbd> / <kbd>Prev</kbd> / <kbd>Stop</kbd> | Control media playback via `playerctl` |
 
-Screenshot shortcuts (`PRINT`, `CTRL+PRINT`, etc.) are unbound by default; see [Screenshots & CLI](/desktop/cli/#screenshots) to enable them.
+Customize or add bindings in **Knave Settings → Shortcuts** (see [Input, Keyboard, Shortcuts & Gestures](/desktop/configuration/input/#shortcuts)).
