@@ -2,45 +2,44 @@
 title: Notifications
 ---
 
-Use these classes in your [theme file](/desktop/styling/getting-started/) to target the notification center.
+Use these classes in your [theme file](/desktop/styling/getting-started/) to target banners and the Notification Center.
 
-## Center and notification cards
+## Panel and cards
 
 | Selector | What it targets |
 | --- | --- |
-| `.notifications-root` | Full surface root; normally transparent. |
-| `.notifications-panel` | Visible notification panel. |
-| `.notifications-structure` | Structural panel elements. |
-| `.notifications-title` | Center heading. |
-| `.notifications-recent` | Recent notifications section. |
-| `.notifications-card` | An individual notification card. |
-| `.notifications-unread` | An unread card; added to the card class. |
-| `.notifications-critical` | A critical card; added to the card class. |
+| `.notifications-root` | Full surface root (keep transparent). |
+| `.notifications-panel` | Visible Notification Center panel. |
+| `.notifications-structure` | Structural layout containers. |
+| `.notifications-heading` | Panel header row. |
+| `.notifications-title` | Notification Center heading text. |
+| `.notifications-recent` | Recent notifications header/section. |
+| `.notifications-list` | Scrollable card list container. |
+| `.notifications-card` | Individual notification card. |
+| `.notifications-unread` | Unread card (added to `.notifications-card`). |
+| `.notifications-critical` | Critical card (added to `.notifications-card`). |
 | `.notifications-summary` | Notification summary text. |
 | `.notifications-body` | Notification body text. |
-| `.notifications-metadata` | Notification metadata area. |
-| `.notifications-progress` | Notification progress indicator. |
-| `.notifications-text` | General notification text. |
-| `.notifications-muted` | Secondary notification text. |
+| `.notifications-metadata` | App name and timestamp metadata. |
+| `.notifications-progress` | Progress indicator inside a card. |
+| `.notifications-text`, `.notifications-muted` | Primary and secondary notification text. |
+| `.notifications-footer` | History pagination footer. |
 
 ## Controls and states
 
 | Selector | What it targets |
 | --- | --- |
-| `.notifications-dnd` | Do Not Disturb area. |
-| `.notifications-dnd-title` | Do Not Disturb label. |
-| `.notifications-dnd-subtitle` | Do Not Disturb secondary text. |
-| `.notifications-toggle` | Do Not Disturb toggle. |
-| `.notifications-button` | General button controls. |
-| `.notifications-text-button` | Text button controls. |
-| `.notifications-close` | Close button. |
-| `.notifications-keyboard-focus` | Close control when keyboard-focused. |
-| `.notifications-page-button` | History pagination button. |
-| `.notifications-page-label` | History page label. |
+| `.notifications-dnd` | Do Not Disturb card container. |
+| `.notifications-dnd-title`, `.notifications-dnd-subtitle` | Do Not Disturb label and subtitle. |
+| `.notifications-toggle` | Do Not Disturb toggle switch. |
+| `.notifications-button`, `.notifications-text-button` | Action and text buttons. |
+| `.notifications-close` | Card or panel close button. |
+| `.notifications-keyboard-focus` | Close button when keyboard focus is active. |
+| `.notifications-page-button`, `.notifications-page-label` | History pagination button and page indicator. |
 
 ```css
-.notifications-unread { background-color: #30363e; }
-.notifications-critical { border: 1px solid #f0767c; }
+.notifications-unread { background-color: #1c3944; }
+.notifications-critical { border: 1px solid #f27e84; }
 ```
 
-Card arrangement and behavior are controlled by the shell. [Source: notification composition](https://github.com/knave-de/knave/blob/master/crates/knave-shell/src/notifications/view.rs).
+[Source: notification composition](https://github.com/knave-de/knave/blob/master/crates/knave-shell/src/notifications/view.rs)

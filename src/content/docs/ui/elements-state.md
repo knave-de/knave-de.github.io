@@ -2,7 +2,7 @@
 title: Elements and state
 ---
 
-A Knave UI scene is a tree of elements. Each element has an ID and a widget; it can also have layout, styling and children.
+A Knave UI scene is a tree of retained elements. Each element has a unique `ElementId` and a `Widget`, plus optional layout, styling, `.ellipsize(true)` grapheme truncation, and children.
 
 ## Create a scene
 
@@ -17,34 +17,30 @@ let mut scene = Scene::new(root)?;
 scene.set_text(ElementId(2), "Updated")?;
 ```
 
-IDs must be unique within a scene. Here, `1` identifies the panel, `2` the text, and `3` the button.
-
 ## Handle actions
 
-The application receives an action when the user interacts with a control. The action includes the element ID and, when relevant, a value.
+User interactions emit typed `Action` values to `Application::action`:
 
-| Action | Example use |
+| Action | Trigger |
 | --- | --- |
-| `Activated(id)` | A button was activated. |
-| `TextChanged(id, text)` | An input's text changed. |
-| `Submitted(id, text)` | An input was submitted. |
-| `CheckChanged(id, state)` | A checkbox changed. |
-| `Toggled(id, value)` | A toggle changed. |
-| `Selected(id, item)` | A selection changed. |
-| `ValueChanged(id, value)` | A numeric control changed. |
-| `ValueCommitted(id, value)` | A numeric change was committed. |
-
-For example, activating the button above produces `Action::Activated(ElementId(3))`. Match that ID in `Application::action`, then update your application state or scene. The [counter example](/ui/getting-started/#create-a-small-application) shows the full flow.
+| `Activated(id)` / `OpenLink(id, url)` | Button activated or link clicked |
+| `TextChanged(id, text)` / `Submitted(id, text)` | Text input changed or submitted |
+| `ValidationFailed(id, message)` | Input validation failed |
+| `CheckChanged(id, state)` / `Toggled(id, value)` | Checkbox or switch toggled |
+| `Selected(id, item)` / `ItemActivated(id, item)` | Selection or collection item activated |
+| `ValueChanged(id, v)` / `ValueCommitted(id, v)` | Numeric input or slider changed/committed |
+| `ColorChanged(id, color, committed)` | Color picker updated or committed |
+| `PageChanged(id, page)` / `ToastDismissed(id)` | Pagination changed or toast dismissed |
+| `DragStarted(id)` / `DragMoved(id, pos)` / `DragFinished(id, pos)` | Direct draggable widget movement |
+| `DragBegan { source, payload }` / `DragOver { source, target }` / `Drop { source, payload, target, position }` | Element drag-and-drop onto compatible `.drop_target()` / `.drop_target_accepting(...)` ancestors |
 
 ## Update elements
 
 | Scene method | Purpose |
 | --- | --- |
-| `set_text` | Change text for an existing element. |
+| `set_text` | Update text for an existing element (including `Element::span` in paragraphs). |
 | `set_widget` | Replace an element's widget. |
-| `set_enabled` | Enable or disable an element. |
-| `set_visible` | Show or hide an element. |
-| `set_layout` | Change layout for an element. |
-| `set_style` | Change an element's style. |
+| `set_enabled` / `set_visible` | Enable/disable or show/hide an element. |
+| `set_layout` / `set_style` | Update layout or Rust style overrides. |
 
-Element IDs identify elements in the scene. CSS classes and style IDs serve a different purpose: they select elements for styling. See [Styling elements](/ui/styling/) for how to assign them and write CSS.
+`ElementId` identifies elements for actions and mutations; CSS selectors use widget types, `.class(...)`, and `.style_id(...)`. See [Styling elements](/ui/styling/).

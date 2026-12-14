@@ -1,0 +1,38 @@
+---
+title: Configuration
+---
+
+Use **Knave Settings** as your primary way to configure the desktop, or edit `config.toml` directly for manual workflows and versioned dotfiles.
+
+## Configure with Knave Settings
+
+Open **Knave Settings** from the Overview launcher (or run `knave-settings`). When you click **Save & reload**, Settings validates your changes, writes `config.toml` atomically while preserving comments and unrecognized keys, and applies live updates with `knave reload`.
+
+See [Knave Settings](/apps/settings/) for an overview of the app.
+
+## Edit `config.toml` directly
+
+1. Locate your configuration file with `knave config path` (defaults to `~/.config/knave/config.toml`; overridden by `KNAVE_CONFIG`, then `$XDG_CONFIG_HOME/knave/config.toml`).
+2. Create a starter file if none exists: `knave config init`. Do not repeat existing TOML table headers such as `[compositor]`—add keys inside the existing table instead.
+3. Validate edits before applying them: `knave config check`.
+4. Apply live changes in a running session with `knave reload`.
+
+<details>
+<summary>How reload and startup recovery work</summary>
+
+- Knave watches the config file's parent directory (and resolved symlink target) with a 250 ms debounce. Invalid or temporarily missing files keep active settings in place.
+- Changes deferred while the screen is locked require `knave reload` after unlocking.
+- Startup, shell-service enablement, and session backend settings apply at the next login.
+- Successful logins save a last-good snapshot under `$XDG_STATE_HOME/knave`; if `config.toml` fails validation at login, Knave falls back to that snapshot (or defaults) and skips startup commands so you can repair your file.
+
+</details>
+
+## Configuration pages
+
+Each guide mirrors **Knave Settings** and maps controls directly to `config.toml` keys:
+
+- [Appearance, Display & Status Bar](/desktop/configuration/appearance/) — theme mode, contrast, chroma, wallpaper, display scale, and status bar layout.
+- [Windows, Workspaces & Rules](/desktop/configuration/windows/) — titlebars, master-stack layout, gaps, borders, shadows, blur, workspaces, and per-app rules.
+- [Input, Keyboard, Shortcuts & Gestures](/desktop/configuration/input/) — touchpad/mouse policies, per-device overrides, XKB layouts, bindings, and swipes.
+- [System, Notifications & Session](/desktop/configuration/session/) — notifications, screen lock, accessibility portal, Night Light, startup apps, dock, and session options.
+- [Shell Styling](/desktop/styling/getting-started/) — custom CSS theme stylesheets for Knave Shell surfaces.

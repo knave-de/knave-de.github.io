@@ -1,0 +1,99 @@
+---
+title: Appearance, Display & Status Bar
+---
+
+import { Image } from 'astro:assets';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import darkThemeShot from '../../../../assets/screenshots/settings-appearance.png';
+import lightThemeShot from '../../../../assets/screenshots/settings-appearance-light.png';
+
+These options live under **Desktop → Appearance**, **Display**, and **Status bar** in Knave Settings, and apply live with **Save & reload** or `knave reload`.
+
+## Theme
+
+<div class="knave-shot-grid">
+  <figure>
+    <Image src={darkThemeShot} alt="Knave Settings Appearance page in Dark mode" />
+    <figcaption>Dark mode (default ink &amp; cyan palette)</figcaption>
+  </figure>
+  <figure>
+    <Image src={lightThemeShot} alt="Knave Settings Appearance page in Light mode" />
+    <figcaption>Light mode after Save &amp; reload</figcaption>
+  </figure>
+</div>
+
+<Tabs>
+  <TabItem label="Knave Settings">
+    Open **Appearance** to pick **Chroma** (`Full color` or `Monochrome`), **Contrast** (`Standard` or `High`), **Mode** (`System`, `Dark`, or `Light`), and an optional **Custom theme name** (leave blank to use the built-in `knave` theme).
+  </TabItem>
+  <TabItem label="config.toml">
+    ```toml
+    [appearance.theme]
+    theme = "knave"         # custom themes live under $XDG_DATA_HOME/knave/themes/<theme>/
+    mode = "system"         # "system", "dark", or "light"
+    contrast = "standard"   # "standard" or "high"
+    chroma = "full-color"   # "full-color" or "monochrome"
+    ```
+  </TabItem>
+</Tabs>
+
+For custom CSS stylesheets (`light.css` / `dark.css`), see [Shell Styling](/desktop/styling/getting-started/).
+
+## Display & wallpaper
+
+Open **Display** in Knave Settings to import a PNG or JPEG wallpaper with a live preview, revert to **Use theme default**, choose **Fit**, and set **Output scale**.
+
+| Control | TOML key | Default | Values / Notes |
+| --- | --- | --- | --- |
+| Wallpaper image | `[shell.wallpaper].image` | omitted | Absolute path; omitting uses the theme wallpaper for the active mode, contrast, and chroma |
+| Fit | `[shell.wallpaper].fit` | `"cover"` | `"cover"`, `"contain"`, or `"stretch"` |
+| Output scale | `[compositor].scale` | `1.0` | `1.0`–`4.0` (rounded to 1/120 for fractional Wayland scaling) |
+
+```toml
+[compositor]
+scale = 1.0
+
+[shell.wallpaper]
+image = "/home/user/Pictures/wallpaper.png"
+fit = "cover"
+```
+
+## Status bar
+
+![Knave Settings Status bar page](../../../../assets/screenshots/settings-status-bar.png)
+
+<Tabs>
+  <TabItem label="Knave Settings">
+    - **General:** Bar **Position** (`Top` / `Bottom`), **Show on displays** (`All` / `Primary`), **Height**, **Automatically hide the bar**, **Clock format**, **Show workspaces**, and **Visible tray icons**.
+    - **Layout:** Add modules, move them between **Left**, **Center**, and **Right**, or reorder them with **Up** / **Down**.
+    - **Indicators:** Choose which system indicators appear inside the **System** Quick Settings island.
+  </TabItem>
+  <TabItem label="config.toml">
+    ```toml
+    [shell.bar]
+    position = "top"     # "top" or "bottom"
+    outputs = "all"      # "all" or "primary"
+    height = 36          # 24–64 px
+    autohide = false
+    left = ["launcher", "workspaces", "window_title"]
+    center = ["clock"]
+    right = ["tray", "notifications", "system"]
+
+    [shell.bar.clock]
+    format = "auto"      # "auto", "short_24", "short_12", "date_time_24", "date_time_12"
+
+    [shell.bar.workspaces]
+    show = "all"         # "all", "occupied", or "active_only"
+
+    [shell.bar.tray]
+    max_visible = 32     # 0–32
+
+    [shell.bar.system]
+    items = ["network", "volume"]
+    ```
+  </TabItem>
+</Tabs>
+
+**Available bar modules (`left`, `center`, `right`):** `launcher`, `workspaces`, `window_title`, `clock`, `tray`, `notifications`, `system`, `battery`, `bluetooth`, `microphone`, `brightness`, `power` (no duplicate modules).
+
+**Available `system` indicators:** `network`, `volume`, `battery`, `bluetooth`, `microphone`, `brightness`.

@@ -2,28 +2,39 @@
 title: Application model
 ---
 
-Knave UI separates your application state, UI tree, rendering and window host.
+Knave UI separates application state, the retained UI tree, rendering, and the window host.
 
 ## The pieces
 
-| Piece | Responsibility |
+| Crate / Layer | Responsibility |
 | --- | --- |
-| Your application | Owns state and handles actions. |
-| `knave-ui` | Holds the retained `Scene`, element tree, layout and input behavior. |
-| `knave-renderer` | Paints display commands produced by the scene. |
-| `knave-app` | Hosts a window, connects input and rendering, and forwards actions. |
+| Your application | Owns state, implements `Application`, and handles actions. |
+| `knave-ui` | Retained `Scene`, element tree, layout, CSS engine, and input state. |
+| `knave-renderer` | Paints display commands with `wgpu` and shapes text with `glyphon`. |
+| `knave-app` | Single-window `winit` host, clipboard, IME, file drops, and live theme updates. |
 
-## How an application runs
+## Lifecycle and `Application` hooks
 
-1. Build an element tree and create a `Scene`.
-2. Implement `knave_app::Application` and keep the scene in your application.
-3. Return the scene from `scene()` and handle user actions in `action()`.
-4. Call `knave_app::run(title, [width, height], app)` to open a window.
+Implement `knave_app::Application` (`scene()` and `action(&mut self, action, ctx)`) and pass your app to a launcher function. `AppContext<'_>` gives handlers window title control, `ctx.close()`, window state (resizable, min/max size, maximized, minimized, fullscreen, icon), clipboard access, redraw requests, and `WakeHandle` for background threads.
 
-The host handles window events, clipboard and IME integration. It waits when idle and redraws when needed. See the complete counter example in [Getting Started](/ui/getting-started/).
+Optional `Application` hooks cover:
 
-## Themes and desktop independence
+- `ready` — runs once text measurement and window context are ready before the first frame.
+- `key_event` — intercepts shortcuts not consumed by the scene.
+- `close_requested` — intercepts user close requests (return `false` to keep the window open).
+- `wake` — handles wakeups from background threads via `WakeHandle`.
+- `file_dropped` — receives file paths dropped onto the window.
+- `theme_changed`, `theme_policy_changed`, `refresh_theme` — react to live theme updates.
 
-`run` leaves the scene's theme unchanged and does not read Knave desktop configuration. Applications that own theme settings can use `run_with_theme_provider`. Knave Shell uses a separate Wayland host; the toolkit does not require a Knave session.
+## Hosting & theme modes
+
+| Function | Behavior |
+| --- | --- |
+| `knave_app::run(title, size, app)` | Opens a window and follows desktop `org.freedesktop.portal.Settings` on Linux. |
+| `knave_app::run_unthemed(title, size, app)` | Opts out of desktop theme updates and keeps the scene's initial theme. |
+| `knave_app::run_with_theme_provider(title, size, app, provider)` | Resolves custom `ThemeSelection` and watches files for live reloads. |
+| `knave_app::run_with_options(options, app)` | Configures `WindowOptions` (min/max sizes, `app_id`, decorations, icon, theme). |
+
+On Wayland, `knave-renderer` tries hardware EGL on the window's own display first (avoiding probing unrelated GPUs) and falls back cleanly when explicit overrides or unsupported displays require general adapter selection.
 
 Next: [Elements and state](/ui/elements-state/) and [Layout](/ui/layout/).

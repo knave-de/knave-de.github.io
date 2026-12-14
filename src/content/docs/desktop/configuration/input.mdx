@@ -1,0 +1,102 @@
+---
+title: Input, Keyboard, Shortcuts & Gestures
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Configure pointer behavior, per-device overrides, XKB keyboard layouts, keybindings, and touchpad swipes under the **Input** section of Knave Settings.
+
+## Input & per-device overrides
+
+![Knave Settings Input & devices page](../../../../assets/screenshots/settings-input.png)
+
+Global defaults live in `[compositor.input]`:
+
+| Control | TOML key | Default | Notes |
+| --- | --- | --- | --- |
+| Tap to click | `tap_to_click` | `true` | Tap touchpad to click |
+| Natural scroll | `natural_scroll` | `true` | Content-direction scrolling |
+| Focus follows mouse | `focus_follows_mouse` | `true` | `false` switches focus on click only |
+| Allow virtual keyboard | `allow_virtual_keyboard` | `true` | Virtual-keyboard Wayland protocol |
+| Allow virtual pointer | `allow_virtual_pointer` | `true` | Compositor-routed virtual pointers |
+
+### Per-device rules (`[[compositor.device]]`)
+
+Click **Detect input devices** in Settings (or run `knave devices` in a terminal) to see exact runtime device names and capabilities. Device `name` matches case-insensitively with `*` and `?` wildcards; later rules override earlier ones, and unset fields keep their libinput defaults.
+
+<details>
+<summary>All supported per-device fields and TOML example</summary>
+
+```toml
+[[compositor.device]]
+name = "Example Touchpad"
+tap_to_click = true
+natural_scroll = false
+sensitivity = 0.4
+disable_while_typing = true
+
+[[compositor.device]]
+name = "*Receiver Mouse"
+enabled = false
+```
+
+- `enabled`, `tap_to_click`, `tap_and_drag`, `drag_lock`, `natural_scroll`, `disable_while_typing`, `middle_emulation`, `left_handed` (booleans)
+- `sensitivity` (`-1.0` to `1.0`; `0.0` is device default)
+- `accel_profile` (`"adaptive"` or `"flat"`)
+- `scroll_method` (`"no_scroll"`, `"two_finger"`, `"edge"`, or `"on_button_down"`)
+- `scroll_button` (numeric button code)
+- `click_method` (`"button_areas"` or `"clickfinger"`)
+
+</details>
+
+## Keyboard
+
+Open **Keyboard** in Knave Settings or edit `[compositor.keyboard]`:
+
+```toml
+[compositor.keyboard]
+layout = "us,de"             # up to 4 comma-separated XKB layouts (blank = system default)
+variant = ",nodeadkeys"
+options = "grp:alt_shift_toggle"
+repeat_delay_ms = 200
+repeat_rate = 25
+```
+
+## Shortcuts
+
+Open **Shortcuts** in Knave Settings to choose the primary modifier (`MOD`: `"Super"` default or `"Alt"`) and add `[[compositor.bind]]` entries. Each entry overrides only the built-in default with the same `keys`; unmentioned defaults stay active (see [Keyboard Shortcuts](/desktop/shortcuts/)).
+
+```toml
+[compositor]
+modkey = "Super"
+
+[[compositor.bind]]
+keys = "PRINT"
+dispatch = "screenshot"
+args = ["region", "save"]
+
+[[compositor.bind]]
+keys = "MOD+RETURN"
+dispatch = "exec"
+args = ["alacritty"]
+```
+
+Pointer buttons use `BUTTON_LEFT`, `BUTTON_RIGHT`, and `BUTTON_MIDDLE`; `TILDE` / `~` alias `GRAVE`.
+
+## Gestures
+
+Open **Gestures** in Knave Settings or add `[[compositor.gesture.bind]]` rules. Three-finger horizontal swipes switch workspaces and vertical swipes toggle Overview by default; set `action = "none"` to pass three-finger swipes through to applications.
+
+<Tabs>
+  <TabItem label="Knave Settings">
+    Click **Add gesture**, pick finger count (`3`), direction (`horizontal` / `vertical`), and action (`workspace`, `overview`, or `none`).
+  </TabItem>
+  <TabItem label="config.toml">
+    ```toml
+    [[compositor.gesture.bind]]
+    fingers = 3
+    direction = "horizontal"
+    action = "none"
+    ```
+  </TabItem>
+</Tabs>

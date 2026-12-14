@@ -1,32 +1,58 @@
 ---
-title: Desktop Getting Started
+title: Getting Started
 ---
 
-Knave is in active development. Choose a path below depending on whether you want to try the desktop or explore the UI toolkit.
+Knave is in active development. You can install the desktop from source or explore the standalone **Knave UI** toolkit on your existing Linux desktop.
 
-## Try the desktop
+## Install the desktop
 
-Install the Knave desktop from the [Knave repository](https://github.com/knave-de/knave). The portal backend is installed separately for your user.
-
-Run the following from a directory where you want to keep the checkouts. It requires Git, Rust and Cargo, Python 3, and the components' build dependencies. The directory names must not already exist.
+Clone the desktop repository and the portal backend, then build and install both. Requires Git, Rust and Cargo, Python 3, Swaylock (for screen locking), and the Wayland/build dependencies on your system.
 
 ```sh
-git clone https://github.com/knave-de/knave.git &&
-git clone https://github.com/knave-de/xdg-desktop-portal-knave.git &&
-(cd knave && ./scripts/install.sh --system) &&
+git clone https://github.com/knave-de/knave.git
+git clone https://github.com/knave-de/xdg-desktop-portal-knave.git
+
+(cd knave && ./scripts/install.sh --system)
 (cd xdg-desktop-portal-knave && ./scripts/install.py --user)
 ```
 
-The system installers place the desktop binaries in `/usr/local/bin`; the portal installer adds the backend and its activation files for your user. Start a fresh Knave session to activate portal routing. For coordinated source revisions and development testing, see the [development workflow](https://github.com/knave-de/knave/blob/master/docs/dev-workflow.md).
+- `--user` installs `knave` into `~/.local/bin` and theme wallpapers into `~/.local/share/knave/themes/knave/wallpapers`.
+- `--system` installs to `/usr/local` and requests `sudo` when needed.
+- `--prefix /path` targets a custom installation prefix.
 
-For configuration, see [Desktop configuration](/desktop/configuration/).
+### Install companion apps
+
+Install [Knave Settings](/apps/settings/) and [Notes](/apps/notes/) alongside the desktop:
+
+```sh
+git clone https://github.com/knave-de/knave-settings.git
+git clone https://github.com/knave-de/knave-notepad.git
+
+(cd knave-settings && ./scripts/install.sh --user)
+(cd knave-notepad && ./scripts/install.sh --user)
+```
+
+Use `--system` instead of `--user` for system-wide installation under `/usr/local`.
+
+## First session essentials
+
+Once logged into a Knave session (`knave session start` on TTY or via your display manager):
+
+1. Press <kbd>Super</kbd> to open **Overview**, search for installed apps, or inspect workspaces.
+2. Press <kbd>Super</kbd>+<kbd>Return</kbd> to launch a terminal (`kitty` by default).
+3. Open **Knave Settings** from the Overview launcher to configure theme, wallpaper, status bar, shortcuts, and startup apps.
+4. If editing `~/.config/knave/config.toml` manually, run `knave config check` and `knave reload`.
+
+Continue with [Windows & Tiling](/desktop/windows/), [Overview & Launcher](/desktop/overview/), and the [Keyboard Shortcuts](/desktop/shortcuts/) cheat sheet. For contributor and harness testing workflows, see [desktop testing](https://github.com/knave-de/knave/blob/master/docs/desktop-testing.md).
 
 ## Explore Knave UI
 
-Knave UI is a Rust toolkit that can run independently of Knave's desktop. To explore its widgets on an existing Wayland or X11 desktop, clone [Knave UI](https://github.com/knave-de/knave-ui), enter the checkout, and run:
+Knave UI (`0.0.1`) runs independently of the Knave desktop on any Wayland or X11 session. Run the widget gallery from a checkout of [Knave UI](https://github.com/knave-de/knave-ui):
 
 ```sh
+git clone https://github.com/knave-de/knave-ui.git
+cd knave-ui
 cargo run -p knave-app --example widget-gallery --locked
 ```
 
-The gallery lets you explore widgets and their states. Continue with the [Knave UI overview](/ui/overview/) and [CSS reference](/css/selectors/).
+Continue with the [Knave UI overview](/ui/overview/) and [CSS reference](/css/selectors/).

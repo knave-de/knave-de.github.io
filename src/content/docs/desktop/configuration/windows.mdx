@@ -1,0 +1,99 @@
+---
+title: Windows, Workspaces & Rules
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Configure titlebars, master-stack layout, gaps, borders, window effects, workspaces, and per-app placement rules under **Desktop → Windows**, **Workspaces**, and **Window rules** in Knave Settings.
+
+## Titlebars & behavior
+
+Open **Windows** in Knave Settings and switch between **Titlebar** and **Behavior**:
+
+| Control | TOML key | Default | Values / Notes |
+| --- | --- | --- | --- |
+| Show compositor titlebars | `[compositor.titlebar].enabled` | `true` | `false` hides Villain's SSD titlebars while keeping SSD negotiation active (`knave reload`) |
+| GTK titlebar buttons | `[session].window_controls` | `"auto"` | `"auto"` follows titlebars; `"standard"` (`:minimize,maximize,close`); `"none"` (`:`) |
+| Focus cycle order | `[compositor].focus_cycle_order` | `"layout"` | `"layout"` (master then stack) or `"mru"` (most recently used) |
+| Switch to new window's workspace | `[compositor].switch_to_new_window_workspace` | `true` | Follow workspace placement rules when windows open |
+| Master width (%) | `[compositor].master_percent` | `50` | `10`–`90`; temporary per-workspace drag/shortcut overrides survive reload until reset |
+
+## Borders, gaps & window effects
+
+Under **Windows**, the **Borders & gaps**, **Active windows**, **Inactive windows**, and **By layout** tabs configure `[compositor.appearance]`.
+
+| Table / Setting | Default | Notes |
+| --- | --- | --- |
+| `gaps.outer`, `gaps.inner` (`top`, `right`, `bottom`, `left`) | `6` px | Inner gaps from adjacent tiles sum to `12` px; valid `0`–`4096` |
+| `border.width` (`top`, `right`, `bottom`, `left`) | `2` px | Valid `0`–`128` |
+| `border.radius` (`top_left`, `top_right`, `bottom_right`, `bottom_left`) | `3` px | Valid `0`–`4096` |
+| `focused` / `unfocused` `opacity` | `100` | Integer percentage `0`–`100` |
+| `focused` / `unfocused` `border_color` | Theme default | Per-edge `#RRGGBB` or `#RRGGBBAA` overrides |
+| `focused` / `unfocused` `blur` | `enabled = false` | `radius = 8`, `passes = 1` |
+| `focused` / `unfocused` `shadows` (`top`, `right`, `bottom`, `left`) | `enabled = false` | `color`, `blur_radius`, `spread`, `offset_x`, `offset_y` |
+| `views.tiled`, `views.floating` | All `true` | Independently toggle `gaps`, `borders`, `radius`, `shadows`, `opacity`, `blur` |
+| `views.maximized` | All `false` | Opt in per effect on maximized windows (uses outer gaps only) |
+
+<details>
+<summary>Example: rounded corners, inactive transparency, and maximized effects</summary>
+
+```toml
+[compositor.appearance.border.radius]
+top_left = 10
+top_right = 10
+bottom_right = 10
+bottom_left = 10
+
+[compositor.appearance.unfocused]
+opacity = 90
+
+[compositor.appearance.views.maximized]
+gaps = true
+borders = true
+radius = true
+```
+
+</details>
+
+## Workspaces
+
+Open **Workspaces** in Knave Settings, or edit `[compositor.workspace]`:
+
+```toml
+[compositor.workspace]
+predefined = 3     # 1–4095 fixed workspaces (default: 1)
+skip_empty = true  # skip empty slots on next/previous shortcuts and swipes (default: false)
+```
+
+## Window rules
+
+![Knave Settings Window rules page](../../../../assets/screenshots/settings-windows.png)
+
+Rules run once when a window opens (`apply = "on_open"`). **By application** entries apply first, followed by **By window title or ID** rules in file order; later rules override only the fields they set.
+
+<Tabs>
+  <TabItem label="Knave Settings">
+    - **By application:** Click **Choose app** to pick from installed apps or **Add by window ID**, then set placement (`tiled` / `floating`), `center`, `stay_on_top`, or target `workspace`.
+    - **By window title or ID:** Match combinations of `app_id`, `title_contains`, and `title_regex` (all specified conditions must match).
+  </TabItem>
+  <TabItem label="config.toml">
+    ```toml
+    [compositor.window_rules]
+    apply = "on_open"
+
+    [[compositor.window_rules.application]]
+    app_id = "firefox"
+    workspace = 3
+
+    [[compositor.window_rules.rule]]
+    name = "Picture-in-Picture"
+    [compositor.window_rules.rule.match]
+    app_id = "firefox"
+    title_regex = '(?i)picture[\s-]*in[\s-]*picture'
+    [compositor.window_rules.rule.set]
+    placement = "floating"
+    center = true
+    stay_on_top = true
+    ```
+  </TabItem>
+</Tabs>
