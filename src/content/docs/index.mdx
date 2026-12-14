@@ -1,22 +1,54 @@
 ---
 title: Knave
-description: Documentation for the Knave desktop and UI toolkit.
+description: A Linux desktop environment with automatic window tiling, a visual Overview, and native Settings.
 template: splash
 hero:
-  tagline: A tiling desktop environment for Linux.
+  tagline: A Linux desktop environment with automatic window tiling, a visual Overview, and native Settings.
   actions:
     - text: Explore Knave
       link: /introduction/overview/
       icon: right-arrow
-    - text: Getting started
+    - text: Getting Started
       link: /introduction/getting-started/
       variant: minimal
 ---
 
-Knave is a tiling desktop environment for Linux. It is under active development.
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Explore the documentation to configure your desktop, customize its appearance, or build applications with Knave UI.
+<div class="knave-video-frame not-content">
+  <video
+    controls
+    playsinline
+    preload="metadata"
+    poster="/media/knave-desktop-poster.png"
+  >
+    <source src="/media/knave-desktop.mp4" type="video/mp4" />
+    Your browser does not support embedded video. <a href="/media/knave-desktop.mp4">Download the 42-second Knave desktop tour (MP4)</a>.
+  </video>
+  <p class="knave-video-caption">
+    Opening Notes and Knave Settings side by side, floating and retiling from Overview hover controls, and switching themes live.
+  </p>
+</div>
 
-- [Desktop configuration](/desktop/configuration/)
-- [Knave UI](/ui/overview/)
-- [CSS selectors and themes](/css/selectors/)
+<CardGrid>
+  <LinkCard
+    title="Using Knave"
+    description="Master-stack tiling, dynamic workspaces, touchpad gestures, Overview, status bar, Quick Settings, and shortcuts."
+    href="/desktop/windows/"
+  />
+  <LinkCard
+    title="Configure with Settings"
+    description="Use Knave Settings to customize the desktop visually, or edit ~/.config/knave/config.toml directly."
+    href="/desktop/configuration/"
+  />
+  <LinkCard
+    title="Companion Apps"
+    description="Native desktop utilities built with Knave UI: Knave Settings and Notes."
+    href="/apps/settings/"
+  />
+  <LinkCard
+    title="Build with Knave UI"
+    description="A standalone Rust UI toolkit (0.0.1), wgpu renderer, and bounded CSS styling engine."
+    href="/ui/overview/"
+  />
+</CardGrid>

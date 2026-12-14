@@ -1,0 +1,52 @@
+---
+title: System, Notifications & Session
+---
+
+Configure notifications, idle locking, accessibility preferences, Quick Settings defaults, login startup apps, Overview dock pins, and session options under **System** in **Knave Settings**.
+
+## Notifications
+
+![Knave Settings Notifications page](../../../../assets/screenshots/settings-notifications.png)
+
+- Toggle **Enabled** (Knave automatically yields if another daemon owns the notifications bus), **Critical in dnd**, **Banner timeout ms** (`1000–60000`), **Max banners** (`1–3`), **History limit** (`1–500`), and **History days** (`1–365`).
+- Under **Add a policy by application ID**, enter an app ID and click **Add policy** to toggle **Enabled** or **Banners** for that specific app.
+
+## Screen lock
+
+![Knave Settings Screen lock page](../../../../assets/screenshots/settings-screen-lock.png)
+
+Set **Lock after inactivity (0–86400 s)** (default `600` s) and **Turn displays off while locked (0–86400 s)** (default `60` s). Set either to `0` to disable that timer. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> locks immediately.
+
+## Accessibility
+
+![Knave Settings Accessibility page](../../../../assets/screenshots/settings-accessibility.png)
+
+Configure **Reduced motion** (shared with portal apps and applied to workspace transitions), **Request high contrast in apps**, **App color scheme in System mode** (`No preference`, `Dark`, `Light`), and **App accent (R, G, B from 0 to 1)**.
+
+## Quick settings
+
+![Knave Settings Quick settings page](../../../../assets/screenshots/settings-quick-settings.png)
+
+Expand **Night light** to configure **Enabled**, **Color temperature (K)**, and optional **Start** / **End** times in minutes after midnight (leave both blank for manual toggling from Quick Settings). **Charge limit (optional)** accepts `50–100%` when supported by your battery hardware.
+
+## Startup & dock
+
+![Knave Settings Startup & dock page](../../../../assets/screenshots/settings-startup.png)
+
+- **Open at login:** Click **Add app** to pick installed desktop applications to launch when your session starts.
+- **Overview dock:** Click **Pin app** and use **Up** / **Down** / **Unpin** to organize pinned apps in Overview.
+- **Advanced session settings:** Expand this disclosure to toggle **Start bar**, **Start overview service**, **Enable desktop portal at login**, **Restart on failure**, **Backend** (`Auto`, `Tty`, `Winit`), and **Environment file**.
+
+## What requires manual file editing
+
+The remaining items cannot be authored directly in Knave Settings and live in plain files:
+
+- **Non-`.desktop` startup commands with custom CLI flags** in `~/.config/knave/config.toml` (up to 64 commands; no shell expansion):
+  ```toml
+  [[session.startup]]
+  command = ["nm-applet", "--indicator"]
+  ```
+- **Session environment variables:** Add `KEY=VALUE` lines to `~/.config/knave/environment` (or the path set under **Advanced session settings → Environment file**).
+- **System-wide defaults:** Administrator defaults live in `/etc/xdg/knave/config.toml` (read-only to Knave Settings).
+
+**Live reload vs. next login:** Dock pins, screen lock timers, accessibility preferences, and Quick Settings options apply with **Save & reload** (`knave reload`). Notification service enablement, startup commands, **Advanced session settings**, and environment file edits take effect at your next login.

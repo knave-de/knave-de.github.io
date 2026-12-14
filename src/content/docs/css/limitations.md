@@ -2,8 +2,12 @@
 title: Limitations
 ---
 
-Knave UI implements a subset of CSS, not browser layout. Unsupported selectors, properties and invalid values reject the stylesheet; an invalid replacement leaves the last valid stylesheet active. Named theme files are limited to 64 KiB. Missing files act as an empty theme layer.
+Knave UI implements a bounded CSS subset, not browser layout or general CSS animations:
 
-Painted parts such as `slider-thumb` have fixed control geometry. They support colors, opacity, borders and radii; text-bearing parts also support typography. Padding, margin, gap and outline are not supported on parts. Parts do not have individual classes or IDs, and `*` matches retained elements rather than parts.
+- **Atomic validation:** Unknown types, unsupported selectors, unsupported declarations, or values outside the 1,000,000 logical-pixel layout limit reject the stylesheet atomically and keep the last valid styles active. Named theme files are capped at 64 KiB; missing files act as an empty layer.
+- **No general CSS transitions:** Scene-owned feedback animations (spinners, indeterminate progress bars) and toast timers run natively; CSS property transitions/animations are not supported.
+- **Fixed painted-part geometry:** Parts like `slider-thumb` and `scrollbar-thumb` support colors, opacity, borders, and radii (plus typography on text-bearing parts), not padding, margin, gap, outline, classes, IDs, or `*`.
+- **Opacity budget:** Composited opacity groups support up to 48 nested levels within a 128 MiB offscreen target budget.
+- **Inline spans & snapshots:** `Element::span` supports inline text styling without independent backgrounds, borders, dimensions, or hit targets. `SceneSnapshot` is frozen until recaptured.
 
-CSS dimensions can affect retained layout, but do not restructure a Rust composition. Inline paragraph spans support text styling but not independent backgrounds, borders, dimensions or hit targets. A scene snapshot is frozen until recaptured. See [properties](/css/properties/) and [selectors](/css/selectors/) for supported features.
+See [properties and values](/css/properties/) and [selectors](/css/selectors/) for supported syntax.

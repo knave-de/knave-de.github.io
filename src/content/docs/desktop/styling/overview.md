@@ -2,34 +2,52 @@
 title: Overview and search
 ---
 
-Overview combines shell controls with workspace previews supplied by the compositor. Use the selectors below in your [theme file](/desktop/styling/getting-started/).
+Overview pairs shell controls with compositor-rendered workspace previews. Add these selectors to your [theme file](/desktop/styling/getting-started/).
 
-## Search
+## Search and general controls
 
 | Selector | What it targets |
 | --- | --- |
-| `.overview-search` | The search text input. |
-| `.overview-results` | The search results panel. |
-| `.overview-muted` | Placeholder, status, and other secondary text. |
-| `.overview-error` | Error text in the footer. |
+| `.overview-search` | Search text input. |
+| `.overview-results` | Search results panel. |
+| `.overview-control` | Overview buttons and navigation controls. |
+| `.overview-muted` | Placeholder, status, and secondary text. |
+| `.overview-error` | Error text in Overview. |
 
 ```css
-.overview-search { border: 1px solid #08a9d8; }
-.overview-error { color: #f0767c; }
+.overview-search { border: 1px solid #60cbed; }
+.overview-error { color: #f27e84; }
 ```
 
-## Workspace cards and controls
+## Workspaces, window controls, and drag-and-drop
 
 | Selector | What it targets |
 | --- | --- |
-| `.overview-card-selected` | The current workspace card. |
-| `.overview-card-idle` | An adjacent workspace card. |
-| `.overview-control` | Overview button controls, including navigation. |
-| `.overview-tray` | The minimized-window tray on a workspace card. |
-| `.overview-window-icon` | An icon in the minimized-window tray. |
+| `.overview-workspace-strip` | Top workspace thumbnail strip. |
+| `.overview-workspace-thumbnail` | Thumbnail container inside a workspace card. |
+| `.overview-card-selected` | Currently selected workspace card. |
+| `.overview-card-idle` | Non-selected workspace card. |
+| `.overview-workspace-number` | Workspace index badge text. |
+| `.overview-workspace-badge` | Workspace badge container. |
+| `.overview-window-controls` | Hover control bar over a window preview. |
+| `.overview-window-control` | Individual float, minimize, maximize, or close button. |
+| `.overview-tray`, `.overview-tray-divider` | Minimized-window tray and divider on a workspace card. |
+| `.overview-window-icon` | Minimized window icon in the tray. |
+| `.overview-drag-source`, `.overview-drop-target` | Window drag source and workspace drop target states. |
+| `.overview-drag-ghost`, `.overview-drag-ghost-ready` | Drag preview ghost container. |
+| `.overview-drag-title`, `.overview-drag-hint` | Title and drop-hint text in the drag ghost. |
 
-Cards use compositor-provided previews. CSS can style shell elements around those previews, but does not recolor the window contents or rearrange compositor geometry.
+## Pinned dock
 
-The bundled stylesheet contains older workspace-dot selectors, but the current Overview composition does not assign those classes. They are therefore not listed here as usable controls.
+| Selector | What it targets |
+| --- | --- |
+| `.overview-dock` | Bottom dock container. |
+| `.overview-dock-app` | Dock application button. |
+| `.overview-dock-app-idle` | Pinned dock app with no open windows. |
+| `.overview-dock-running` | Running indicator beneath an open dock app. |
+| `.overview-dock-count` | Open window count badge on a dock item. |
+| `.overview-dock-divider` | Divider separating pinned and running sections. |
 
-[Source: Overview composition](https://github.com/knave-de/knave/blob/master/crates/knave-shell/src/overview/view.rs).
+CSS styles shell chrome around compositor previews; it does not recolor window contents or rearrange compositor preview geometry.
+
+[Source: Overview composition](https://github.com/knave-de/knave/blob/master/crates/knave-shell/src/overview/view.rs)

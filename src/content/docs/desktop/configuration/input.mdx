@@ -1,0 +1,31 @@
+---
+title: Input, Keyboard, Shortcuts & Gestures
+---
+
+Configure pointer behavior, per-device overrides, keyboard layouts, custom bindings, and touchpad swipes under **Input** in **Knave Settings**.
+
+## Input & devices
+
+![Knave Settings Input & devices page](../../../../assets/screenshots/settings-input.png)
+
+- **Input:** Toggle **Allow virtual keyboard**, **Allow virtual pointer**, **Focus follows mouse**, **Natural scroll**, and **Tap to click**.
+- **Device overrides:** Click **Detect input devices** (or run `knave devices` in a terminal) to see exact libinput device names and capabilities. Click **Add device override** to match a device `Name` case-insensitively (`*` and `?` wildcards supported; later rules win) and override **Enabled**, tap, scroll, sensitivity (`-1.0` to `1.0`), acceleration profile, click method, or **Disable while typing**.
+
+## Keyboard
+
+![Knave Settings Keyboard page](../../../../assets/screenshots/settings-keyboard.png)
+
+Enter up to four comma-separated XKB **Layout** codes (for example `us,de`), matching **Variant** and **Options** (for example `grp:alt_shift_toggle`), plus **Repeat delay (0–5000 ms)** and **Repeat rate (0–200 keys/s, 0 disables)**. Leaving layout fields blank uses system defaults.
+
+## Shortcuts
+
+![Knave Settings Shortcuts page](../../../../assets/screenshots/settings-shortcuts.png)
+
+- **Primary modifier (MOD):** Switch `MOD` between **Super** (default) and **Alt**.
+- **Custom bindings:** Click **Add shortcut**, enter **Keys** (for example `MOD+SHIFT+N`, `PRINT`, `MOD+BUTTON_LEFT`), pick an **Action**, and add **Action arguments** where required (for example `region` + `clipboard` for `screenshot`, or a command + flags for `exec`). Custom entries replace only built-in defaults with the same keys; see [Keyboard Shortcuts](/desktop/shortcuts/).
+
+## Gestures
+
+![Knave Settings Gestures page](../../../../assets/screenshots/settings-gestures.png)
+
+Click **Add gesture** to configure **Fingers** (`3` by default), **Direction** (`Horizontal` or `Vertical`), and **Action** (`Workspace`, `Overview`, or `None`). Setting **None** passes those touchpad swipes straight through to applications.

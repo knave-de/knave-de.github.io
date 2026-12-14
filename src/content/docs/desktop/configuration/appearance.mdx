@@ -1,0 +1,47 @@
+---
+title: Appearance, Display & Status Bar
+---
+
+import { Image } from 'astro:assets';
+import darkThemeShot from '../../../../assets/screenshots/settings-appearance.png';
+import lightThemeShot from '../../../../assets/screenshots/settings-appearance-light.png';
+
+All theme, wallpaper, scaling, and status bar controls live under **Desktop** in **Knave Settings** and apply immediately when you click **Save & reload**.
+
+## Appearance
+
+<div class="knave-shot-grid not-content">
+  <figure>
+    <Image src={darkThemeShot} alt="Knave Settings Appearance page in Dark mode" />
+    <figcaption>Dark mode (default ink &amp; cyan palette)</figcaption>
+  </figure>
+  <figure>
+    <Image src={lightThemeShot} alt="Knave Settings Appearance page in Light mode" />
+    <figcaption>Light mode after Save &amp; reload</figcaption>
+  </figure>
+</div>
+
+- **Chroma:** Switch between **Full color** and **Monochrome** UI chrome.
+- **Contrast:** Choose **Standard** or **High** contrast across Knave UI and shell surfaces.
+- **Mode:** Choose **System**, **Dark**, or **Light** (`System` currently resolves to dark for Knave UI).
+- **Custom theme name (optional):** Leave blank to use the built-in `knave` theme, or enter a theme folder name under `~/.local/share/knave/themes/<theme>/` (see [Shell Styling](/desktop/styling/getting-started/) for writing `light.css` and `dark.css`).
+
+## Display
+
+![Knave Settings Display page](../../../../assets/screenshots/settings-display.png)
+
+- **Import wallpaper…:** Browse for a PNG or JPEG image with a live preview.
+- **Use theme default:** Clears any custom image and displays the default wallpaper for your active mode, contrast, and chroma.
+- **Fit:** Choose **Cover**, **Contain**, or **Stretch**.
+- **Output scale (1–4):** Logical-to-buffer output scale (rounded to `1/120` for fractional Wayland scaling).
+
+## Status bar
+
+![Knave Settings Status bar General tab](../../../../assets/screenshots/settings-status-bar.png)
+
+- **General:** Set **Position** (`Top` / `Bottom`), **Show on displays** (`All` / `Primary`), **Height (24–64 px)**, **Automatically hide the bar**, **Clock format**, **Show workspaces** (`All`, `Occupied`, or `Active Only`), and **Visible tray icons (0–32)**.
+
+![Knave Settings Status bar Layout tab](../../../../assets/screenshots/settings-status-bar-layout.png)
+
+- **Layout:** Click **Add module…** to place modules in **Left**, **Center**, or **Right**, use the section dropdown to move a module between sections, or reorder with **Up** / **Down**. Available modules: `Launcher`, `Workspaces`, `Window title`, `Clock`, `Tray`, `Notifications`, `System`, `Battery`, `Bluetooth`, `Microphone`, `Brightness`, and `Power` (each module can appear once).
+- **Indicators:** Choose which items appear inside the combined **System** Quick Settings island (`Network`, `Volume`, `Battery`, `Bluetooth`, `Microphone`, `Brightness`).

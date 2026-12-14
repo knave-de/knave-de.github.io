@@ -1,16 +1,20 @@
-/* Palette adapted from Knave UI's dark.css and light.css. */
-:root, :root[data-theme='dark'] {
-  --sl-color-accent-low: #1a3443;
-  --sl-color-accent: #5dade2;
+/* Palette aligned with Knave UI's dark.css and light.css. */
+:root,
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #172e38;
+  --sl-color-accent: #60cbed;
   --sl-color-accent-high: #c5e7f9;
-  --sl-color-bg: #131519;
-  --sl-color-bg-nav: #1a1d22;
-  --sl-color-bg-sidebar: #1a1d22;
-  --sl-color-bg-inline-code: #30363e;
-  --sl-color-text: #e8ebef;
-  --sl-color-text-accent: #93cdee;
-  --sl-color-hairline-light: #2e333a;
+  --sl-color-bg: #0f1d24;
+  --sl-color-bg-nav: #17252c;
+  --sl-color-bg-sidebar: #17252c;
+  --sl-color-bg-inline-code: #213038;
+  --sl-color-text: #e3ecef;
+  --sl-color-text-accent: #60cbed;
+  --sl-color-hairline-light: #293c45;
+  --knave-kbd-bg: #17252c;
+  --knave-kbd-border: #354953;
 }
+
 :root[data-theme='light'] {
   --sl-color-accent-low: #d4f0f8;
   --sl-color-accent: #087394;
@@ -22,5 +26,96 @@
   --sl-color-text: #17181c;
   --sl-color-text-accent: #00516b;
   --sl-color-hairline-light: #d4dbe0;
+  --knave-kbd-bg: #eef2f5;
+  --knave-kbd-border: #c5cfd6;
 }
-.site-title img { border-radius: 4px; }
+
+.site-title img {
+  border-radius: 4px;
+}
+
+/* Crisp keycap chips for keyboard shortcuts. */
+.sl-markdown-content kbd {
+  display: inline-block;
+  padding: 0.12rem 0.42rem;
+  font-family: var(--sl-font-mono);
+  font-size: 0.8em;
+  line-height: 1.35;
+  color: var(--sl-color-text);
+  background-color: var(--knave-kbd-bg);
+  border: 1px solid var(--knave-kbd-border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  vertical-align: baseline;
+}
+
+/* Framed screenshots so dark Knave captures stand out cleanly on dark backgrounds. */
+.sl-markdown-content img {
+  border-radius: 10px;
+  border: 1px solid var(--sl-color-hairline-light);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* Inline desktop tour container on the homepage (`not-content` prevents Starlight markdown margins). */
+.knave-video-frame {
+  margin: 1rem 0 1.75rem;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--sl-color-hairline-light);
+  background-color: #0b1419;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.32);
+}
+
+.knave-video-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  aspect-ratio: 16 / 10;
+  background-color: #0b1419;
+}
+
+.knave-video-caption {
+  margin: 0;
+  padding: 0.75rem 1.1rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--sl-color-gray-2);
+  border-top: 1px solid var(--sl-color-hairline-light);
+  background-color: var(--sl-color-bg-nav);
+}
+
+/* Responsive two-up screenshot grid (e.g. dark vs light mode). */
+.knave-shot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.knave-shot-grid figure {
+  margin: 0;
+}
+
+.knave-shot-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--sl-color-hairline-light);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+
+.knave-shot-grid figcaption {
+  margin-top: 0.45rem;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--sl-color-gray-3);
+  text-align: center;
+}
+
+@media (max-width: 50rem) {
+  .knave-shot-grid {
+    grid-template-columns: 1fr;
+  }
+}
