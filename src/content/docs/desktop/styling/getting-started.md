@@ -14,7 +14,7 @@ theme = "custom"
 mode = "dark"
 ```
 
-Run `knave config check` after manual edits. `mode = "system"` currently resolves to dark for Knave UI.
+Run `knave config check` after manual edits. `mode = "system"` currently resolves to dark for Knave Shell, Knave apps, and portal apps, which all follow the selected theme, mode, and contrast.
 
 ## 2. Create the stylesheet
 
