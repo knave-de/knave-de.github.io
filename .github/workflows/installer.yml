@@ -1,0 +1,18 @@
+name: Installer
+on:
+  push:
+    branches: [master]
+    paths: [public/install.sh, public/releases/**, scripts/test-install.sh, .github/workflows/installer.yml]
+  pull_request:
+    paths: [public/install.sh, public/releases/**, scripts/test-install.sh, .github/workflows/installer.yml]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ShellCheck
+        run: shellcheck public/install.sh scripts/test-install.sh
+      - name: Offline installer tests
+        run: bash scripts/test-install.sh
