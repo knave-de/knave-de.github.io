@@ -836,7 +836,7 @@ install_release() {
     if [[ $channel == nightly ]]; then
         cp -- "$work/nightly.toml" "$work/manifest.toml"
         release=$(manifest_value "$work/manifest.toml" release version)
-        [[ $release =~ ^nightly\.[0-9]{8}\.[0-9]+$ ]] || die "invalid nightly version '$release'."
+        [[ $release =~ ^[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+$ ]] || die "invalid nightly version '$release'."
         component_pattern='^[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+$'
     else
         cp -- "$work/stable.toml" "$work/manifest.toml"
@@ -854,6 +854,9 @@ install_release() {
         order+=("$name")
     done < <(toml_section "$work/manifest.toml" components)
     [[ -n ${versions[knave]:-} ]] || die "manifest for $release does not name a knave version."
+    if [[ $channel == nightly && ${versions[knave]} != "$release" ]]; then
+        die "nightly $release does not match its knave version ${versions[knave]}."
+    fi
     local manifest_release
     manifest_release=$(toml_section "$work/manifest.toml" release | awk -F'\t' '$1 == "version" { print $2 }')
     [[ $manifest_release == "$release" ]] || die "manifest version '$manifest_release' does not match requested release $release."

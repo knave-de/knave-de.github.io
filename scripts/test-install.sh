@@ -813,7 +813,7 @@ make_nightly knave-files 0.0.1-nightly.20261220.3 "v$nv"
 write_nightly() {
     cat >"$work/dl/knave/nightly/nightly.toml" <<TOML
 [release]
-version = "nightly.20261220.3"
+version = "$nv"
 date = "$1"
 
 [components]
@@ -823,14 +823,14 @@ TOML
 }
 write_nightly 2026-12-20T00:12:34Z
 run --dry-run >"$work/out" 2>&1 || fail "auto channel: $(cat "$work/out")"
-grep -q 'Installing nightly, the most recently published' "$work/out" && grep -q '==> Knave nightly.20261220.3 for arch' "$work/out" &&
+grep -q 'Installing nightly, the most recently published' "$work/out" && grep -q '==> Knave 0.0.1-nightly.20261220.3 for arch' "$work/out" &&
     grep -q 'All 2 components verified against knave v0.0.1-nightly.20261220.3' "$work/out" &&
     ok "without a terminal the newer nightly is installed"
 write_nightly 2026-12-19T10:00:00Z
 run --dry-run >"$work/out" 2>&1 || fail "older nightly: $(cat "$work/out")"
 grep -q 'Installing stable' "$work/out" && grep -q '==> Knave 0.0.1 for arch' "$work/out" &&
     ok "a nightly older than the stable release suggests stable"
-run --nightly --dry-run >"$work/out" 2>&1 && grep -q '==> Knave nightly.20261220.3' "$work/out" &&
+run --nightly --dry-run >"$work/out" 2>&1 && grep -q '==> Knave 0.0.1-nightly.20261220.3' "$work/out" &&
     ok "--nightly installs the nightly even when stable is newer"
 write_nightly 2026-12-20T00:12:34Z
 run --stable --dry-run >"$work/out" 2>&1 && grep -q '==> Knave 0.0.1 for arch' "$work/out" && ! grep -q nightly "$work/out" &&
@@ -845,7 +845,7 @@ grep -q 'Choice \[n\]' "$work/out" && grep -q '==> Knave 0.0.1 for arch' "$work/
     ok "the prompt suggests the newer nightly and honors 's'"
 printf '\n' >"$work/answer-empty"
 TEST_TTY=$work/answer-empty run --dry-run --no-deps >"$work/out" 2>&1 || fail "prompt default: $(cat "$work/out")"
-grep -q '==> Knave nightly.20261220.3' "$work/out" && ok "Enter takes the suggested channel"
+grep -q '==> Knave 0.0.1-nightly.20261220.3' "$work/out" && ok "Enter takes the suggested channel"
 printf 'x\n' >"$work/answer-x"
 TEST_TTY=$work/answer-x run --dry-run >"$work/out" 2>&1 && fail "an unknown answer should abort"
 ok "an unknown channel answer aborts"
@@ -858,5 +858,9 @@ run --dry-run >"$work/out" 2>&1 && grep -q 'no nightly build is published; insta
     ok "falls back to stable when no nightly is published"
 run --nightly --dry-run >"$work/out" 2>&1 && fail "--nightly without a nightly should fail"
 ok "--nightly fails when no nightly is published"
+write_nightly 2026-12-20T00:12:34Z
+sed -i 's/^version = .*/version = "0.0.2-nightly.20261220.3"/' "$work/dl/knave/nightly/nightly.toml"
+run --nightly --dry-run >"$work/out" 2>&1 && fail "nightly version differing from knave should fail"
+grep -q 'does not match its knave version' "$work/out" && ok "the nightly version must equal knave's"
 
 printf 'All %d installer tests passed.\n' "$pass"
