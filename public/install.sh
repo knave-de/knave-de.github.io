@@ -25,6 +25,8 @@ OS_RELEASE=${KNAVE_OS_RELEASE:-/etc/os-release}
 SYSTEMD_DIR=${KNAVE_SYSTEMD_DIR:-/run/systemd/system}
 # Where confirmations are read from: stdin is the script under `curl | bash`.
 PROMPT_TTY=${KNAVE_TTY:-/dev/tty}
+# GPUs are read from sysfs to pick Arch's hardware-specific Vulkan driver.
+DRM_DIR=${KNAVE_DRM_DIR:-/sys/class/drm}
 ARCH_TRIPLE=linux-x86_64
 # Components that other components need running first; the rest keep manifest order.
 INSTALL_FIRST=(knave xdg-desktop-portal-knave)
@@ -182,17 +184,40 @@ component_flags() {
 # Package names were checked against the Arch repositories, the Fedora 45
 # `releases/45/Everything` primary metadata and the Debian 13 (trixie) Packages
 # and Contents indexes. Deliberately not listed: a web browser (xdg-open uses
-# the user's default; Knave pins none), a GPU-specific Vulkan driver on Arch
-# (vulkan-radeon, vulkan-intel, ... depend on the hardware), and
-# xdg-terminal-exec (the Overview hides Terminal=true applications).
+# the user's default; Knave pins none) and xdg-terminal-exec (the Overview hides Terminal=true applications).
+# Prints Arch's Vulkan driver packages for this machine's GPUs (PCI vendor and
+# bound kernel driver). Fedora and Debian ship one mesa-vulkan-drivers package.
+# NVIDIA's proprietary driver brings its own Vulkan driver (nvidia-utils).
+arch_vulkan_drivers() {
+    local card vendor driver pkg
+    local -a found=()
+    for card in "$DRM_DIR"/card[0-9]*; do
+        [[ ${card##*/} == *-* ]] && continue # connectors such as card0-eDP-1
+        [[ -r $card/device/vendor ]] || continue
+        vendor=$(<"$card/device/vendor")
+        driver=""
+        [[ -d $card/device/driver ]] && driver=$(cd -P -- "$card/device/driver" && pwd) && driver=${driver##*/}
+        case $vendor in
+            0x8086) pkg=vulkan-intel ;;
+            0x1002) pkg=vulkan-radeon ;;
+            0x10de) [[ $driver == nouveau ]] && pkg=vulkan-nouveau || pkg="" ;;
+            *) pkg="" ;;
+        esac
+        [[ -n $pkg && " ${found[*]} " != *" $pkg "* ]] && found+=("$pkg")
+    done
+    printf '%s' "${found[*]}"
+}
+
 dependency_table() {
     # knave: required.
     dep knave required "Wayland client and EGL libraries (loaded at run time)" \
         "wayland" "libwayland-client libwayland-egl" "libwayland-client0 libwayland-egl1"
-    dep knave required "graphics stack: gbm (linked), EGL and Vulkan loaders, Mesa drivers" \
-        "mesa libglvnd vulkan-icd-loader" \
-        "mesa-libgbm mesa-libEGL vulkan-loader mesa-dri-drivers mesa-vulkan-drivers" \
-        "libgbm1 libegl1 libvulkan1 libgl1-mesa-dri mesa-vulkan-drivers"
+    # Villain renders with GLES and the shell/apps prefer EGL, so OpenGL/EGL is
+    # required and Vulkan is only a fallback.
+    dep knave required "graphics stack: gbm (linked), EGL and Mesa OpenGL drivers" \
+        "mesa libglvnd" \
+        "mesa-libgbm mesa-libEGL mesa-dri-drivers" \
+        "libgbm1 libegl1 libgl1-mesa-dri"
     dep knave required "input devices and keymaps (libinput, xkbcommon)" \
         "libinput libxkbcommon" "libinput libxkbcommon" "libinput10 libxkbcommon0"
     dep knave required "access to GPU and input devices from a login session (libseat)" \
@@ -226,6 +251,10 @@ dependency_table() {
     dep knave required "quick settings power profiles (powerprofilesctl)" \
         "power-profiles-daemon" "power-profiles-daemon" "power-profiles-daemon"
     # knave: recommended.
+    dep knave recommended "Vulkan fallback renderer when EGL cannot serve the shell or apps" \
+        "vulkan-icd-loader $(arch_vulkan_drivers)" \
+        "vulkan-loader mesa-vulkan-drivers" \
+        "libvulkan1 mesa-vulkan-drivers"
     dep knave recommended "default terminal (MOD+Return)" \
         "kitty" "kitty" "kitty"
     dep knave recommended "media keys (XF86AudioPlay, Next, Prev, Stop: playerctl)" \

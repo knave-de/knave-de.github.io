@@ -75,7 +75,7 @@ run() {
         KNAVE_SITE_URL="file://$work/site" \
         KNAVE_DOWNLOAD_URL="file://$work/dl/{repo}/{tag}/{asset}" \
         KNAVE_OS_RELEASE="$work/os-release" \
-        KNAVE_SYSTEMD_DIR="$TEST_SYSTEMD_DIR" KNAVE_TTY="$TEST_TTY" \
+        KNAVE_SYSTEMD_DIR="$TEST_SYSTEMD_DIR" KNAVE_TTY="$TEST_TTY" KNAVE_DRM_DIR="$work/drm" \
         KNAVE_TEST_STATE="$work/state" PATH="$work/bin" PREFIX="$work/prefix" \
         "$real_bash" "$installer" "$@"
 }
@@ -716,6 +716,53 @@ else
     fail "an existing powerprofilesctl also satisfies power-profiles-daemon"
 fi
 rm "$work/bin/powerprofilesctl"
+
+# Vulkan is recommended, never required; Arch gets the driver for each GPU.
+# fake_gpu CARD VENDOR DRIVER
+fake_gpu() {
+    mkdir -p "$work/drm/$1/device" "$work/drivers/$3"
+    printf '%s\n' "$2" >"$work/drm/$1/device/vendor"
+    ln -sfn "$work/drivers/$3" "$work/drm/$1/device/driver"
+}
+rm -rf "$work/drm"
+fake_gpu card0 0x10de nvidia
+fake_gpu card1 0x8086 i915
+fake_gpu card2 0x1002 amdgpu
+mkdir -p "$work/drm/card0-eDP-1" # a connector, not a GPU
+printf 'ID=arch\n' >"$work/os-release"
+reset_home
+reset_state
+printf '*\n' >"$work/state/pkgs-missing"
+: >"$work/state/pkgs-installed"
+run --dry-run >"$work/out" 2>&1 || fail "gpu plan: $(cat "$work/out")"
+recommended=$(plan_group "$work/out" recommended)
+required=$(plan_group "$work/out" required)
+if [[ " $recommended " == *" vulkan-intel "* && " $recommended " == *" vulkan-radeon "* &&
+    " $recommended " == *" vulkan-icd-loader "* && " $recommended " != *" vulkan-nouveau "* &&
+    " $required " != *vulkan* ]]; then
+    ok "arch recommends vulkan-intel and vulkan-radeon for detected GPUs, nothing for proprietary NVIDIA"
+else
+    fail "arch GPU detection: required='$required' recommended='$recommended'"
+fi
+rm -rf "$work/drm"
+fake_gpu card0 0x10de nouveau
+run --dry-run >"$work/out" 2>&1 || fail "nouveau plan: $(cat "$work/out")"
+[[ " $(plan_group "$work/out" recommended) " == *" vulkan-nouveau "* ]] && ok "nouveau GPU gets vulkan-nouveau"
+rm -rf "$work/drm"
+run --dry-run >"$work/out" 2>&1 || fail "no-gpu plan: $(cat "$work/out")"
+recommended=$(plan_group "$work/out" recommended)
+[[ " $recommended " == *" vulkan-icd-loader "* && " $recommended " != *" vulkan-intel "* ]] &&
+    ok "no detected GPU: only the Vulkan loader is recommended"
+make_component knave 0.0.1 v0.0.1 debian
+make_component knave 0.0.1 v0.0.1 fedora
+for distro in fedora debian; do
+    printf 'ID=%s\n' "$distro" >"$work/os-release"
+    run --dry-run >"$work/out" 2>&1 || fail "$distro vulkan plan: $(cat "$work/out")"
+    [[ " $(plan_group "$work/out" recommended) " == *" mesa-vulkan-drivers "* && " $(plan_group "$work/out" required) " != *vulkan* ]] ||
+        fail "$distro: Vulkan must be recommended only"
+done
+ok "fedora and debian recommend mesa-vulkan-drivers and never require Vulkan"
+printf 'ID=arch\n' >"$work/os-release"
 
 # Uninstalling never touches packages or services.
 reset_home
