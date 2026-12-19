@@ -937,7 +937,9 @@ install_release() {
     # Keep each component's installer and BUILDINFO so --uninstall works offline.
     local record="$work/installed"
     {
-        printf 'release=%s\nmode=%s\ndistro=%s\nsession=%s\n' "$release" "$mode" "$distro" "$session"
+        # channel and date let Knave's update check compare against newer sets.
+        printf 'release=%s\nchannel=%s\ndate=%s\nmode=%s\ndistro=%s\nsession=%s\n' \
+            "$release" "${channel:-stable}" "$(manifest_date "$work/manifest.toml")" "$mode" "$distro" "$session"
         printf 'components=%s\n' "${install_order[*]}"
     } >"$record"
     as_owner_of "$state" rm -rf -- "$state"

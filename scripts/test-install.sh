@@ -241,7 +241,7 @@ grep -qx 'knave --system' "$work/home/data/calls.log" && ok "the default is a sy
 grep -qx 'knave-files --system' "$work/home/data/calls.log" && ok "apps get --system"
 ! grep -q -- '--user\|--register-session' "$work/home/data/calls.log" && ok "a system install passes no user-mode flags"
 state="$work/prefix/share/knave/install"
-grep -qx 'release=0.0.1' "$state/installed" && [[ -x $state/knave/install.sh && -f $state/knave/BUILDINFO ]] &&
+grep -qx 'release=0.0.1' "$state/installed" && grep -qx 'channel=stable' "$state/installed" && [[ -x $state/knave/install.sh && -f $state/knave/BUILDINFO ]] &&
     ok "records the release and keeps installers"
 grep -qx 'distro=arch' "$state/knave/BUILDINFO" && ok "picks the arch build of knave"
 ! grep -q 'overrides the installed portal config' "$work/out" && ok "no portal-config warning without stale configs"
@@ -846,6 +846,12 @@ grep -q 'Choice \[n\]' "$work/out" && grep -q '==> Knave 0.0.1 for arch' "$work/
 printf '\n' >"$work/answer-empty"
 TEST_TTY=$work/answer-empty run --dry-run --no-deps >"$work/out" 2>&1 || fail "prompt default: $(cat "$work/out")"
 grep -q '==> Knave 0.0.1-nightly.20261220.3' "$work/out" && ok "Enter takes the suggested channel"
+reset_home
+TEST_TTY=$work/no-tty run --nightly --no-deps >"$work/out" 2>&1 || fail "nightly install: $(cat "$work/out")"
+grep -qx 'channel=nightly' "$work/prefix/share/knave/install/installed" &&
+    grep -qx 'date=2026-12-20T00:12:34Z' "$work/prefix/share/knave/install/installed" &&
+    grep -qx "release=$nv" "$work/prefix/share/knave/install/installed" &&
+    ok "the install record keeps the channel, release and its date for update checks"
 printf 'x\n' >"$work/answer-x"
 TEST_TTY=$work/answer-x run --dry-run >"$work/out" 2>&1 && fail "an unknown answer should abort"
 ok "an unknown channel answer aborts"
