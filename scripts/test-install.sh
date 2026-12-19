@@ -48,6 +48,18 @@ SH
     (cd "$work/dl/$name/$tag" && sha256sum ./*.tar.gz | sed 's#  \./#  #' >SHA256SUMS.txt)
 }
 
+# make_nightly NAME VERSION KNAVE_CORE [DISTRO]
+# Moves a fake build into the rolling knave/nightly release with one SHA256SUMS.
+make_nightly() {
+    local name=$1 version=$2 distro=${4:-}
+    make_component "$@"
+    local tag="v$version" suffix=""
+    [[ -n $distro ]] && suffix="-$distro"
+    mkdir -p "$work/dl/knave/nightly"
+    mv "$work/dl/$name/$tag/$name-$tag-linux-x86_64$suffix.tar.gz" "$work/dl/knave/nightly/"
+    (cd "$work/dl/knave/nightly" && sha256sum ./*.tar.gz | sed 's#  \./#  #' >SHA256SUMS.txt)
+}
+
 write_site() {
     mkdir -p "$work/site/releases"
     printf '%s\n' "$1" >"$work/site/releases/stable"
@@ -782,5 +794,69 @@ if [[ ! -s $work/state/calls.log ]]; then
 else
     fail "--uninstall leaves packages and services alone"
 fi
+
+# Stable or nightly: explicit flags, the newer-wins suggestion, and the prompt.
+reset_home
+reset_state
+write_site 0.0.1 <<'TOML'
+[release]
+version = "0.0.1"
+date = "2026-12-19T19:45:24Z"
+
+[components]
+knave = "0.0.1"
+knave-files = "0.0.1"
+TOML
+nv=0.0.1-nightly.20261220.3
+make_nightly knave "$nv" "v$nv" arch
+make_nightly knave-files 0.0.1-nightly.20261220.3 "v$nv"
+write_nightly() {
+    cat >"$work/dl/knave/nightly/nightly.toml" <<TOML
+[release]
+version = "nightly.20261220.3"
+date = "$1"
+
+[components]
+knave = "$nv"
+knave-files = "$nv"
+TOML
+}
+write_nightly 2026-12-20T00:12:34Z
+run --dry-run >"$work/out" 2>&1 || fail "auto channel: $(cat "$work/out")"
+grep -q 'Installing nightly, the most recently published' "$work/out" && grep -q '==> Knave nightly.20261220.3 for arch' "$work/out" &&
+    grep -q 'All 2 components verified against knave v0.0.1-nightly.20261220.3' "$work/out" &&
+    ok "without a terminal the newer nightly is installed"
+write_nightly 2026-12-19T10:00:00Z
+run --dry-run >"$work/out" 2>&1 || fail "older nightly: $(cat "$work/out")"
+grep -q 'Installing stable' "$work/out" && grep -q '==> Knave 0.0.1 for arch' "$work/out" &&
+    ok "a nightly older than the stable release suggests stable"
+run --nightly --dry-run >"$work/out" 2>&1 && grep -q '==> Knave nightly.20261220.3' "$work/out" &&
+    ok "--nightly installs the nightly even when stable is newer"
+write_nightly 2026-12-20T00:12:34Z
+run --stable --dry-run >"$work/out" 2>&1 && grep -q '==> Knave 0.0.1 for arch' "$work/out" && ! grep -q nightly "$work/out" &&
+    ok "--stable never looks at the nightly"
+run --release 0.0.1 --dry-run >"$work/out" 2>&1 && grep -q '==> Knave 0.0.1 for arch' "$work/out" &&
+    ok "--release installs that stable release"
+run --nightly --release 0.0.1 --dry-run >"$work/out" 2>&1 && fail "--nightly with --release should fail"
+ok "--nightly and --release conflict"
+printf 's\n' >"$work/answer-s"
+TEST_TTY=$work/answer-s run --dry-run >"$work/out" 2>&1 || fail "prompt stable: $(cat "$work/out")"
+grep -q 'Choice \[n\]' "$work/out" && grep -q '==> Knave 0.0.1 for arch' "$work/out" &&
+    ok "the prompt suggests the newer nightly and honors 's'"
+printf '\n' >"$work/answer-empty"
+TEST_TTY=$work/answer-empty run --dry-run --no-deps >"$work/out" 2>&1 || fail "prompt default: $(cat "$work/out")"
+grep -q '==> Knave nightly.20261220.3' "$work/out" && ok "Enter takes the suggested channel"
+printf 'x\n' >"$work/answer-x"
+TEST_TTY=$work/answer-x run --dry-run >"$work/out" 2>&1 && fail "an unknown answer should abort"
+ok "an unknown channel answer aborts"
+make_nightly knave-files 0.0.1-nightly.20261220.3 v0.0.1
+run --nightly --dry-run >"$work/out" 2>&1 && fail "nightly built against stable core should fail"
+grep -q 'Refusing an incompatible set' "$work/out" && ok "a nightly component built against another core is refused"
+make_nightly knave-files 0.0.1-nightly.20261220.3 "v$nv"
+rm "$work/dl/knave/nightly/nightly.toml"
+run --dry-run >"$work/out" 2>&1 && grep -q 'no nightly build is published; installing stable 0.0.1' "$work/out" &&
+    ok "falls back to stable when no nightly is published"
+run --nightly --dry-run >"$work/out" 2>&1 && fail "--nightly without a nightly should fail"
+ok "--nightly fails when no nightly is published"
 
 printf 'All %d installer tests passed.\n' "$pass"

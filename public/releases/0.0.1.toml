@@ -1,5 +1,6 @@
 [release]
 version = "0.0.1"
+date = "2026-12-19T19:45:24Z"
 
 [components]
 knave = "0.0.1"

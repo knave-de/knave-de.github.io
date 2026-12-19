@@ -4,7 +4,7 @@
 #   curl -fsSL https://knave-de.github.io/install.sh | bash
 #   curl -fsSL https://knave-de.github.io/install.sh | bash -s -- --help
 #
-# Installs one published Knave release set (system-wide into /usr/local by
+# Installs one published Knave release set, stable or nightly (system-wide into /usr/local by
 # default, or into ~/.local with --user): the exact component versions named
 # in https://knave-de.github.io/releases/<version>.toml. Every tarball is
 # downloaded and verified, and all components must have been built against the
@@ -20,6 +20,10 @@ SITE_URL=${KNAVE_SITE_URL:-https://knave-de.github.io}
 # whose first '}' would end the expansion.
 DEFAULT_DOWNLOAD_URL='https://github.com/knave-de/{repo}/releases/download/{tag}/{asset}'
 DOWNLOAD_URL=${KNAVE_DOWNLOAD_URL:-$DEFAULT_DOWNLOAD_URL}
+# The nightly set is one rolling prerelease of the knave repo, built from every
+# component's master against the same knave commit.
+NIGHTLY_REPO=knave
+NIGHTLY_TAG=nightly
 OS_RELEASE=${KNAVE_OS_RELEASE:-/etc/os-release}
 # Present only while systemd is PID 1 (the check sd_booted() uses).
 SYSTEMD_DIR=${KNAVE_SYSTEMD_DIR:-/run/systemd/system}
@@ -36,7 +40,10 @@ usage() {
 Usage: install.sh [options]
 
 Options:
-  --release VERSION   Install this Knave release instead of the current stable one.
+  --stable            Install the current stable release.
+  --nightly           Install the latest nightly build (every component's master,
+                      built against the same knave commit).
+  --release VERSION   Install this stable Knave release.
   --system            Install into /usr/local and register the Knave login session
                       (default; the component installers use sudo when needed).
   --user              Install into ~/.local instead, without root. Registering the
@@ -57,6 +64,10 @@ Options:
 System packages are installed with pacman, dnf or apt-get through sudo. Without
 a terminal to ask on (stdin is the script under `curl | bash`), pass --yes, or
 skip the step with --no-deps / --no-services.
+
+Without --stable, --nightly or --release, the installer asks which one to
+install and suggests whichever was published more recently; without a terminal
+(or with --yes) it takes that suggestion.
 USAGE
 }
 
@@ -92,6 +103,48 @@ toml_section() {
             print key "\t" value
         }
     ' "$file"
+}
+
+# manifest_value FILE SECTION KEY
+manifest_value() {
+    toml_section "$1" "$2" | awk -F'\t' -v k="$3" '$1 == k { print $2; exit }'
+}
+
+# The [release] date is UTC RFC 3339 (2026-12-20T00:12:34Z), so newer sorts
+# later as a string. A manifest without one counts as oldest.
+manifest_date() {
+    local date
+    date=$(manifest_value "$1" release date)
+    if [[ -n $date && ! $date =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]; then
+        die "invalid release date '$date' in $(basename -- "$1")."
+    fi
+    printf '%s' "$date"
+}
+
+# choose_channel STABLE_MANIFEST NIGHTLY_MANIFEST ASSUME_YES -> prints stable|nightly
+choose_channel() {
+    local stable=$1 nightly=$2 assume_yes=$3
+    local stable_date nightly_date suggested=stable answer
+    stable_date=$(manifest_date "$stable")
+    nightly_date=$(manifest_date "$nightly")
+    [[ $nightly_date > $stable_date ]] && suggested=nightly
+    if [[ $assume_yes == no ]] && can_prompt; then
+        {
+            printf 'Which Knave do you want to install?\n'
+            printf '  [s] stable   %s  (published %s)\n' "$(manifest_value "$stable" release version)" "${stable_date:-unknown}"
+            printf '  [n] nightly  %s  (built %s)\n' "$(manifest_value "$nightly" release version)" "${nightly_date:-unknown}"
+            printf 'Choice [%s]: ' "${suggested:0:1}"
+        } >&2
+        read -r answer <"$PROMPT_TTY" || answer=""
+        case ${answer:-$suggested} in
+            [Ss] | [Ss]table) suggested=stable ;;
+            [Nn] | [Nn]ightly) suggested=nightly ;;
+            *) die "unrecognized choice '$answer'; pass --stable or --nightly." ;;
+        esac
+    else
+        say "Installing $suggested, the most recently published Knave (pass --stable or --nightly to choose)." >&2
+    fi
+    printf '%s' "$suggested"
 }
 
 buildinfo_get() {
@@ -735,8 +788,8 @@ warn_shadowing_portal_configs() {
 }
 
 install_release() {
-    local release=$1 mode=$2 session=$3 dry_run=$4
-    local assume_yes=$5 use_deps=$6 use_recommended=$7 use_services=$8
+    local channel=$1 release=$2 mode=$3 session=$4 dry_run=$5
+    local assume_yes=$6 use_deps=$7 use_recommended=$8 use_services=$9
 
     need curl tar sha256sum awk sed
     [[ $(uname -s) == Linux ]] || die "Knave only runs on Linux."
@@ -756,21 +809,47 @@ install_release() {
     # shellcheck disable=SC2064 # expand now: $work is local
     trap "rm -rf -- '$work'" EXIT
 
-    if [[ -z $release ]]; then
-        fetch "$SITE_URL/releases/stable" "$work/stable"
-        release=$(tr -d '[:space:]' <"$work/stable")
+    # An explicit --release is a stable release; otherwise compare both channels.
+    [[ -n $release ]] && channel=stable
+    if [[ $channel != nightly ]]; then
+        if [[ -z $release ]]; then
+            fetch "$SITE_URL/releases/stable" "$work/stable"
+            release=$(tr -d '[:space:]' <"$work/stable")
+        fi
+        [[ $release =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "invalid release version '$release'."
+        fetch "$SITE_URL/releases/$release.toml" "$work/stable.toml"
     fi
-    [[ $release =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "invalid release version '$release'."
+    if [[ $channel != stable ]]; then
+        local nightly_url
+        nightly_url=$(download_url "$NIGHTLY_REPO" "$NIGHTLY_TAG" nightly.toml)
+        if curl --proto '=https,file' --tlsv1.2 -fsSL --retry 3 -o "$work/nightly.toml" "$nightly_url" 2>/dev/null; then
+            [[ -z $channel ]] && channel=$(choose_channel "$work/stable.toml" "$work/nightly.toml" "$assume_yes")
+        elif [[ $channel == nightly ]]; then
+            die "no nightly build is published ($nightly_url)."
+        else
+            warn "no nightly build is published; installing stable $release."
+            channel=stable
+        fi
+    fi
+
+    local component_pattern='^[0-9]+\.[0-9]+\.[0-9]+$'
+    if [[ $channel == nightly ]]; then
+        cp -- "$work/nightly.toml" "$work/manifest.toml"
+        release=$(manifest_value "$work/manifest.toml" release version)
+        [[ $release =~ ^nightly\.[0-9]{8}\.[0-9]+$ ]] || die "invalid nightly version '$release'."
+        component_pattern='^[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+$'
+    else
+        cp -- "$work/stable.toml" "$work/manifest.toml"
+    fi
 
     say "Knave $release for $distro ($mode install)"
-    fetch "$SITE_URL/releases/$release.toml" "$work/manifest.toml"
 
     local -A versions=()
     local -a order=()
     local name version
     while IFS=$'\t' read -r name version; do
         [[ $name =~ ^[a-z0-9-]+$ ]] || die "invalid component name '$name' in manifest."
-        [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "invalid version '$version' for $name in manifest."
+        [[ $version =~ $component_pattern ]] || die "invalid version '$version' for $name in manifest."
         versions[$name]=$version
         order+=("$name")
     done < <(toml_section "$work/manifest.toml" components)
@@ -789,12 +868,16 @@ install_release() {
 
     local core_tag="v${versions[knave]}"
     local -A bundle=()
-    local tag sums asset expected dir info core
+    local tag sums asset expected dir info core repo release_tag
     for name in "${install_order[@]}"; do
         version=${versions[$name]}
         tag="v$version"
+        repo=$name release_tag=$tag
+        if [[ $channel == nightly ]]; then
+            repo=$NIGHTLY_REPO release_tag=$NIGHTLY_TAG
+        fi
         sums="$work/$name.sums"
-        fetch "$(download_url "$name" "$tag" SHA256SUMS.txt)" "$sums"
+        fetch "$(download_url "$repo" "$release_tag" SHA256SUMS.txt)" "$sums"
         asset=""
         for candidate in "$name-$tag-$ARCH_TRIPLE-$distro.tar.gz" "$name-$tag-$ARCH_TRIPLE.tar.gz"; do
             if awk -v a="$candidate" '$2 == a || $2 == "*" a { found = 1 } END { exit !found }' "$sums"; then
@@ -806,7 +889,7 @@ install_release() {
         expected=$(awk -v a="$asset" '$2 == a || $2 == "*" a { print $1; exit }' "$sums")
 
         say "Downloading $asset"
-        fetch "$(download_url "$name" "$tag" "$asset")" "$work/$asset"
+        fetch "$(download_url "$repo" "$release_tag" "$asset")" "$work/$asset"
         printf '%s  %s\n' "$expected" "$work/$asset" | sha256sum --quiet -c - ||
             die "checksum mismatch for $asset."
 
@@ -902,7 +985,7 @@ uninstall_release() {
 }
 
 main() {
-    local release="" mode=system session=yes action=install dry_run=no
+    local channel="" release="" mode=system session=yes action=install dry_run=no
     local assume_yes=no use_deps=yes use_recommended=yes use_services=yes
     while (($# > 0)); do
         case $1 in
@@ -912,6 +995,8 @@ main() {
                 shift
                 ;;
             --release=*) release=${1#--release=} ;;
+            --stable) channel=stable ;;
+            --nightly) channel=nightly ;;
             --user) mode=user ;;
             --system) mode=system ;;
             --no-session) session=no ;;
@@ -936,7 +1021,10 @@ main() {
     if [[ $action == uninstall ]]; then
         uninstall_release "$mode" "$session"
     else
-        install_release "$release" "$mode" "$session" "$dry_run" "$assume_yes" "$use_deps" "$use_recommended" "$use_services"
+        if [[ $channel == nightly && -n $release ]]; then
+            die "--nightly and --release cannot be combined."
+        fi
+        install_release "$channel" "$release" "$mode" "$session" "$dry_run" "$assume_yes" "$use_deps" "$use_recommended" "$use_services"
     fi
 }
 
