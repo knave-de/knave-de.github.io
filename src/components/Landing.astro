@@ -1,0 +1,79 @@
+---
+import logoLight from '../assets/knave-logo-light.svg';
+import logoDark from '../assets/knave-logo-dark.svg';
+
+const { title, hero } = Astro.locals.starlightRoute.entry.data;
+const installCommand = 'curl -fsSL https://knave-de.github.io/install.sh | bash';
+---
+
+<div class="knave-landing not-content">
+  <h1 class="knave-landing-title">
+    <img class="knave-logo knave-logo-light" src={logoLight.src} alt="" width="56" height="56" />
+    <img class="knave-logo knave-logo-dark" src={logoDark.src} alt="" width="56" height="56" />
+    <span>{hero?.title ?? title}</span>
+  </h1>
+
+  <figure class="knave-landing-video">
+    <video controls playsinline preload="metadata" poster="/media/knave-desktop-poster.png" aria-describedby="knave-video-caption">
+      <source src="/media/knave-desktop.mp4" type="video/mp4" />
+      Your browser does not support embedded video.
+      <a href="/media/knave-desktop.mp4">Download the 42-second Knave desktop tour (MP4)</a>.
+    </video>
+    <figcaption id="knave-video-caption" class="sr-only">
+      Opening Notes and Knave Settings side by side, floating and retiling from Overview hover controls, and switching themes live.
+      <a href="/media/knave-desktop.mp4">Download the video (MP4)</a>.
+    </figcaption>
+  </figure>
+
+  <p class="knave-landing-tagline">{hero?.tagline}</p>
+
+  <div class="knave-install">
+    <code class="knave-install-command" data-install-command>{installCommand}</code>
+    <button class="knave-install-copy" type="button" hidden aria-label="Copy install command">Copy</button>
+  </div>
+
+  <p class="knave-landing-note">
+    Arch, Fedora and Debian (and derivatives) · x86_64 · systemd. Pass <code>--user</code> to install into <code>~/.local</code>.
+  </p>
+
+  <nav class="knave-landing-links" aria-label="Documentation">
+    <a href="/introduction/getting-started/">Getting Started</a>
+    <a href="/introduction/overview/">Docs</a>
+  </nav>
+</div>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.knave-install-copy');
+  const command = document.querySelector<HTMLElement>('[data-install-command]');
+
+  if (button && command) {
+    button.hidden = false;
+    let reset: ReturnType<typeof setTimeout> | undefined;
+
+    const copy = async (text: string) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Clipboard API needs a secure context; fall back to selecting the text.
+        const range = document.createRange();
+        range.selectNodeContents(command);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        return document.execCommand('copy');
+      }
+    };
+
+    button.addEventListener('click', async () => {
+      const ok = await copy(command.textContent?.trim() ?? '');
+      button.textContent = ok ? 'Copied' : 'Press Ctrl+C';
+      button.dataset.state = ok ? 'copied' : 'failed';
+      clearTimeout(reset);
+      reset = setTimeout(() => {
+        button.textContent = 'Copy';
+        delete button.dataset.state;
+      }, 2000);
+    });
+  }
+</script>

@@ -2,11 +2,28 @@
 title: Getting Started
 ---
 
-Knave is in active development. You can install the desktop from source or explore the standalone **Knave UI** toolkit on your existing Linux desktop.
+Knave is in active development. You can install a release with one command, build the desktop from source, or explore the standalone **Knave UI** toolkit on your existing Linux desktop.
 
-## Install the desktop
+## Install with the release installer
 
-Clone the desktop repository and the portal backend, then build and install both. Requires Git, Rust and Cargo, Python 3, Swaylock (for screen locking), and the Wayland/build dependencies on your system.
+On Arch, Fedora and Debian (and derivatives) on x86_64 with systemd, one command installs the latest Knave release:
+
+```sh
+curl -fsSL https://knave-de.github.io/install.sh | bash
+```
+
+By default it installs system-wide and asks for `sudo` when needed. Useful options:
+
+- `--user` installs into `~/.local` without root.
+- `--dry-run` downloads and verifies everything and prints what would be installed, without changing the system.
+- `--uninstall` removes the release this script installed (add `--user` for a `--user` install).
+- `--yes` skips the confirmation before installing packages and enabling services, which is needed when the script is piped into `bash` and has no terminal to ask on.
+
+Pass options after `bash -s --`, for example `curl -fsSL https://knave-de.github.io/install.sh | bash -s -- --user`. Run it with `--help` to see every option.
+
+## Build from source
+
+Prefer to build it yourself? Clone the desktop repository and the portal backend, then build and install both. Requires Git, Rust and Cargo, Python 3, Swaylock (for screen locking), and the Wayland/build dependencies on your system.
 
 ```sh
 git clone https://github.com/knave-de/knave.git
@@ -47,7 +64,7 @@ Continue with [Windows & Tiling](/desktop/windows/), [Overview & Launcher](/desk
 
 ## Explore Knave UI
 
-Knave UI (`0.0.2`) runs independently of the Knave desktop on any Wayland or X11 session. Run the widget gallery from a checkout of [Knave UI](https://github.com/knave-de/knave-ui):
+Knave UI (`0.0.3`) runs independently of the Knave desktop on any Wayland or X11 session. Run the widget gallery from a checkout of [Knave UI](https://github.com/knave-de/knave-ui):
 
 ```sh
 git clone https://github.com/knave-de/knave-ui.git
