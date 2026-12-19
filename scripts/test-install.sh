@@ -232,6 +232,13 @@ state="$work/prefix/share/knave/install"
 grep -qx 'release=0.0.1' "$state/installed" && [[ -x $state/knave/install.sh && -f $state/knave/BUILDINFO ]] &&
     ok "records the release and keeps installers"
 grep -qx 'distro=arch' "$state/knave/BUILDINFO" && ok "picks the arch build of knave"
+! grep -q 'overrides the installed portal config' "$work/out" && ok "no portal-config warning without stale configs"
+mkdir -p "$work/home/data/xdg-desktop-portal"
+printf '[preferred]\ndefault=gtk\n' >"$work/home/data/xdg-desktop-portal/villain-portals.conf"
+run --no-deps >"$work/out" 2>&1 || fail "reinstall: $(cat "$work/out")"
+grep -q "home/data/xdg-desktop-portal/villain-portals.conf overrides the installed portal config" "$work/out" &&
+    ok "warns when a user portal config shadows the system one"
+rm -rf "$work/home/data/xdg-desktop-portal"
 
 # Uninstall works offline from the saved installers, in reverse order.
 : >"$work/home/data/calls.log"

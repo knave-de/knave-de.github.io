@@ -715,6 +715,25 @@ ensure_system_setup() {
     enable_services
 }
 
+# xdg-desktop-portal reads the first directory holding a config for the
+# current desktop, so an older Knave/Villain config in a user or /etc
+# directory overrides the one just installed (e.g. Settings falls back to gtk).
+warn_shadowing_portal_configs() {
+    local mode=$1 dir file
+    local -a dirs=("${XDG_CONFIG_HOME:-$HOME/.config}/xdg-desktop-portal")
+    local -a config_dirs
+    IFS=: read -r -a config_dirs <<<"${XDG_CONFIG_DIRS:-/etc/xdg}"
+    for dir in "${config_dirs[@]}"; do dirs+=("$dir/xdg-desktop-portal"); done
+    dirs+=(/etc/xdg-desktop-portal)
+    [[ $mode == system ]] && dirs+=("${XDG_DATA_HOME:-$HOME/.local/share}/xdg-desktop-portal")
+    for dir in "${dirs[@]}"; do
+        for file in "$dir"/knave-portals.conf "$dir"/villain-portals.conf; do
+            [[ -f $file ]] && warn "$file overrides the installed portal config; remove it so Knave's portal settings (dark mode, accent) apply."
+        done
+    done
+    return 0
+}
+
 install_release() {
     local release=$1 mode=$2 session=$3 dry_run=$4
     local assume_yes=$5 use_deps=$6 use_recommended=$7 use_services=$8
@@ -844,6 +863,7 @@ install_release() {
     as_owner_of "$state" install -Dm644 "$record" "$state/installed"
 
     say "Knave $release installed."
+    warn_shadowing_portal_configs "$mode"
     if [[ $mode == user && $session == no ]]; then
         say "The login session was not registered; rerun without --no-session to add it."
     fi
