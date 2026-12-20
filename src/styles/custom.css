@@ -56,33 +56,200 @@
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
 }
 
-/* Inline desktop tour container on the homepage (`not-content` prevents Starlight markdown margins). */
-.knave-video-frame {
-  margin: 1rem 0 1.75rem;
+/* Landing page: one centered, single-screen hero (see src/components/Landing.astro). */
+.knave-landing {
+  --knave-video-vh: 54vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  /* Subtract the header plus the content panel and main padding so the page does not scroll. */
+  min-height: calc(100vh - var(--sl-nav-height, 4rem) - 5rem);
+  padding: 0;
+  text-align: center;
+}
+
+.knave-landing ~ .sl-markdown-content,
+main:has(.knave-landing) footer {
+  /* The empty page body and footer (no pagination or edit links here) would otherwise force a scrollbar. */
+  display: none;
+}
+
+.knave-landing > * {
+  margin: 0;
+}
+
+.knave-landing-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--sl-color-white);
+}
+
+/* Undo the framed-screenshot treatment that `.sl-markdown-content img` applies. */
+.knave-landing .knave-logo {
+  width: 1.4em;
+  height: 1.4em;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.knave-landing .knave-logo-dark,
+:root[data-theme='dark'] .knave-landing .knave-logo-light {
+  display: none;
+}
+
+:root[data-theme='dark'] .knave-landing .knave-logo-dark {
+  display: block;
+}
+
+.knave-landing-video {
+  /* Capped by viewport height so the whole stack stays on one screen. */
+  width: min(960px, 100%, calc(var(--knave-video-vh) * 1.6));
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--sl-color-hairline-light);
-  background-color: #0b1419;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.32);
+  background-color: var(--sl-color-black);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28);
 }
 
-.knave-video-frame video {
+.knave-landing-video video {
   display: block;
   width: 100%;
   height: auto;
   margin: 0;
   aspect-ratio: 16 / 10;
-  background-color: #0b1419;
+  background-color: var(--sl-color-black);
 }
 
-.knave-video-caption {
-  margin: 0;
-  padding: 0.75rem 1.1rem;
-  font-size: 0.9rem;
+.knave-landing-tagline {
+  max-width: 64rem;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
   line-height: 1.45;
+  color: var(--sl-color-text);
+}
+
+.knave-install {
+  display: flex;
+  align-items: stretch;
+  max-width: 100%;
+  border: 1px solid var(--sl-color-hairline-light);
+  border-radius: 10px;
+  background-color: var(--sl-color-bg-inline-code);
+  overflow: hidden;
+}
+
+.knave-install-command {
+  display: block;
+  min-width: 0;
+  padding: 0.7rem 1.1rem;
+  font-family: var(--sl-font-mono);
+  font-size: clamp(0.8rem, 1.1vw, 1rem);
+  color: var(--sl-color-text);
+  background: none;
+  white-space: nowrap;
+  overflow-x: auto;
+  user-select: all;
+}
+
+.knave-install-command::before {
+  content: '$ ';
+  color: var(--sl-color-gray-3);
+  user-select: none;
+}
+
+.knave-install-copy {
+  flex: none;
+  min-width: 5.5rem;
+  padding: 0 1rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--sl-color-text-accent);
+  background-color: var(--sl-color-accent-low);
+  border: 0;
+  border-left: 1px solid var(--sl-color-hairline-light);
+  cursor: pointer;
+}
+
+.knave-install-copy:hover {
+  color: var(--sl-color-accent-high);
+}
+
+.knave-install-copy:focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: -2px;
+}
+
+.knave-install-copy[data-state='failed'] {
+  color: var(--sl-color-orange);
+}
+
+.knave-landing-note {
+  max-width: 52rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
   color: var(--sl-color-gray-2);
-  border-top: 1px solid var(--sl-color-hairline-light);
-  background-color: var(--sl-color-bg-nav);
+}
+
+.knave-landing-note code {
+  font-size: 0.95em;
+}
+
+.knave-landing-links {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.knave-landing-links a {
+  color: var(--sl-color-text-accent);
+  text-decoration: none;
+}
+
+.knave-landing-links a:hover {
+  text-decoration: underline;
+}
+
+/* Short desktop viewports: shrink the video before the page needs to scroll. */
+@media (max-height: 800px) {
+  .knave-landing {
+    --knave-video-vh: 46vh;
+    gap: 0.85rem;
+  }
+}
+
+@media (max-width: 50rem) {
+  .knave-landing {
+    min-height: 0;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .knave-install {
+    flex-direction: column;
+  }
+
+  .knave-install-command {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+
+  .knave-install-copy {
+    min-height: 2.5rem;
+    border-left: 0;
+    border-top: 1px solid var(--sl-color-hairline-light);
+  }
 }
 
 /* Responsive two-up screenshot grid (e.g. dark vs light mode). */

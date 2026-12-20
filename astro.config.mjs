@@ -12,6 +12,9 @@ export default defineConfig({
         dark: './src/assets/knave-logo-dark.svg',
       },
       favicon: '/favicon.png',
+      components: {
+        Hero: './src/components/Landing.astro',
+      },
       customCss: ['./src/styles/custom.css'],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/knave-de' }],
       sidebar: [

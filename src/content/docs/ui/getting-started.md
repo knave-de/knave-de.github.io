@@ -20,8 +20,8 @@ Create a Rust binary project with `cargo new counter`, then add the published cr
 
 ```toml
 [dependencies]
-knave-app = "0.0.2"
-knave-ui = "0.0.2"
+knave-app = "0.0.3"
+knave-ui = "0.0.3"
 ```
 
 Replace `src/main.rs` with:
