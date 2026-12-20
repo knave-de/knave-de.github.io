@@ -62,6 +62,7 @@ export default defineConfig({
           items: [
             { label: 'Knave Settings', slug: 'apps/settings' },
             { label: 'Notes', slug: 'apps/notes' },
+            { label: 'Files', slug: 'apps/files' },
           ],
         },
         {

@@ -8,11 +8,10 @@ title: Notes
 
 ## Install and launch
 
-```sh
-scripts/install.sh --user
-```
+See the [installation guide](/introduction/getting-started/) to install Knave and its apps.
 
-Use `--system` for `/usr/local`. Launch **Notes** from Overview to open the **Library**, or pass file paths from the command line (`knave-notepad ./README.md`) to open an editor window directly. Each window keeps its own tabs, cursor, selection, and scroll position while sharing text and undo history across windows viewing the same document.
+
+Launch **Notes** from Overview to open the **Library**, or pass file paths from the command line (`knave-notepad ./README.md`) to open an editor window directly. Each window keeps its own tabs, cursor, selection, and scroll position while sharing text and undo history across windows viewing the same document.
 
 ## Managed notes and files
 

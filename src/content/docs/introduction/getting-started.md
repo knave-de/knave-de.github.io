@@ -2,37 +2,23 @@
 title: Getting Started
 ---
 
-Knave is in active development. You can install the desktop from source or explore the standalone **Knave UI** toolkit on your existing Linux desktop.
+Knave is in active development. Install the desktop and its companion apps with the installer below, or explore the standalone Knave UI toolkit on your existing Linux desktop.
 
 ## Install the desktop
 
-Clone the desktop repository and the portal backend, then build and install both. Requires Git, Rust and Cargo, Python 3, Swaylock (for screen locking), and the Wayland/build dependencies on your system.
+Knave requires Linux with systemd. On supported Arch, Fedora 45, and Debian 13 systems, run:
 
 ```sh
-git clone https://github.com/knave-de/knave.git
-git clone https://github.com/knave-de/xdg-desktop-portal-knave.git
-
-(cd knave && ./scripts/install.sh --system)
-(cd xdg-desktop-portal-knave && ./scripts/install.py --user)
+curl -fsSL https://knave-de.github.io/install.sh | bash
 ```
 
-- `--user` installs `knave` into `~/.local/bin` and theme wallpapers into `~/.local/share/knave/themes/knave/wallpapers`.
-- `--system` installs to `/usr/local`, registers `/usr/share/wayland-sessions/knave.desktop` so display managers offer **Knave** as a login session, and requests `sudo` when needed.
-- `--prefix /path` targets a custom installation prefix (`--user` and `--prefix` leave the display-manager entry unregistered).
-
-### Install companion apps
-
-Install [Knave Settings](/apps/settings/) and [Notes](/apps/notes/) alongside the desktop:
+The installer offers stable and nightly releases, installs dependencies, and registers the Knave session system-wide. Select **Knave** in your display manager after installation. For a user-local installation, pass `--user`:
 
 ```sh
-git clone https://github.com/knave-de/knave-settings.git
-git clone https://github.com/knave-de/knave-notepad.git
-
-(cd knave-settings && ./scripts/install.sh --user)
-(cd knave-notepad && ./scripts/install.sh --user)
+curl -fsSL https://knave-de.github.io/install.sh | bash -s -- --user
 ```
 
-Use `--system` instead of `--user` for system-wide installation under `/usr/local`.
+Run the same command with `--help` to see all options, including `--stable`, `--nightly`, and `--dry-run`. The release set includes [Settings](/apps/settings/), [Notes](/apps/notes/), and [Files](/apps/files/).
 
 ## First session essentials
 
