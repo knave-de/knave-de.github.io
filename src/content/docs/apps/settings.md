@@ -10,13 +10,9 @@ title: Knave Settings
 
 Open **Knave Settings** from the Overview launcher, or run `knave-settings`.
 
-Install from a checkout of `knave-settings`:
+See the [installation guide](/introduction/getting-started/) to install Knave and its apps.
 
-```sh
-scripts/install.sh --user
-```
 
-Use `--system` for `/usr/local` (or set `PREFIX` for another prefix). User installs target `~/.local/bin` and `~/.local/share` (respecting `XDG_BIN_HOME` and `XDG_DATA_HOME`).
 
 ## Sections at a glance
 
