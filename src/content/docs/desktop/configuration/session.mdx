@@ -35,9 +35,13 @@ Expand **Night light** to configure **Enabled**, **Color temperature (K)**, and 
 
 ![Knave Settings Startup & dock page](../../../../assets/screenshots/settings-startup.png)
 
-- **Open at login:** Click **Add app** to pick installed desktop applications to launch when your session starts.
-- **Overview dock:** Click **Pin app** and use **Up** / **Down** / **Unpin** to organize pinned apps in Overview.
+- **Open at login:** Click **Add app** to pick installed desktop applications to launch when your session starts. Login sessions also launch standard [XDG autostart](https://specifications.freedesktop.org/autostart-spec/latest/) entries from `$XDG_CONFIG_HOME/autostart` and `$XDG_CONFIG_DIRS/autostart` after configured startup commands (user files mask system files; skips `Hidden=true`, `X-GNOME-Autostart-enabled=false`, `OnlyShowIn`/`NotShowIn` excluding `Knave`/`Villain`, missing `TryExec`, `Terminal=true`, and malformed `Exec`; up to 64 entries; skipped in nested sessions).
+- **Overview dock:** Click **Pin app** and use **Up** / **Down** / **Unpin** to organize pinned apps in Overview (or right-click icons directly in the Overview dock).
 - **Advanced session settings:** Expand this disclosure to toggle **Start bar**, **Start overview service**, **Enable desktop portal at login**, **Restart on failure**, **Backend** (`Auto`, `Tty`, `Winit`), and **Environment file**.
+
+## Updates
+
+An installed Knave (from `install.sh`) checks for newer releases on its installed channel (`stable` or `nightly`) shortly after login and every six hours, notifying once per version. To disable periodic update checks and notifications, set `[updates] check = false` in `~/.config/knave/config.toml` (live-reloadable via `knave reload`). You can always run `knave update --check` or `knave update` manually in a terminal regardless of this setting.
 
 ## What requires manual file editing
 
@@ -48,7 +52,8 @@ The remaining items cannot be authored directly in Knave Settings and live in pl
   [[session.startup]]
   command = ["nm-applet", "--indicator"]
   ```
+- **Update check preference:** `[updates]` (`check = true` by default) in `~/.config/knave/config.toml`.
 - **Session environment variables:** Add `KEY=VALUE` lines to `~/.config/knave/environment` (or the path set under **Advanced session settings → Environment file**).
 - **System-wide defaults:** Administrator defaults live in `/etc/xdg/knave/config.toml` (read-only to Knave Settings).
 
-**Live reload vs. next login:** Dock pins, screen lock timers, accessibility preferences, and Quick Settings options apply with **Save & reload** (`knave reload`). Notification service enablement, startup commands, **Advanced session settings**, and environment file edits take effect at your next login.
+**Live reload vs. next login:** Dock pins, screen lock timers, accessibility preferences, Quick Settings options, and `[updates] check` apply with **Save & reload** (`knave reload`). Notification service enablement, startup commands, XDG autostart, **Advanced session settings**, and environment file edits take effect at your next login.

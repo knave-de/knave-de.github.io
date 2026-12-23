@@ -23,6 +23,7 @@ Enter up to four comma-separated XKB **Layout** codes (for example `us,de`), mat
 
 - **Primary modifier (MOD):** Switch `MOD` between **Super** (default) and **Alt**.
 - **Custom bindings:** Click **Add shortcut**, enter **Keys** (for example `MOD+SHIFT+N`, `PRINT`, `MOD+BUTTON_LEFT`), pick an **Action**, and add **Action arguments** where required (for example `region` + `clipboard` for `screenshot`, or a command + flags for `exec`). Custom entries replace only built-in defaults with the same keys; see [Keyboard Shortcuts](/desktop/shortcuts/).
+- **Inspecting active & global shortcuts:** Run `knave keybinds` to list the active `modkey`, effective compositor bindings (with custom/default flags), and portal-registered global shortcuts. When a global shortcut conflicts with an existing shortcut, Knave names the conflicting owner (configured binding, reserved VT switch `Ctrl+Alt+F1–F12`, or owning app/session/shortcut ID).
 
 ## Gestures
 
