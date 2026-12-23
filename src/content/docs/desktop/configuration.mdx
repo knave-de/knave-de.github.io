@@ -20,6 +20,9 @@ When you click **Save & reload**, Knave Settings validates your changes against 
 
 Almost every desktop, input, bar, window, and appearance setting lives in **Knave Settings**. Edit files manually only when you need:
 
+- **Multi-monitor output layout & display rules:** `[compositor.output]` (`mirror`, `layout`) and `[[compositor.output.display]]` (`mode`, `vrr`, `transform`, `scale`, `position`, `workspaces`) in `~/.config/knave/config.toml` (see [Appearance, Display & Status Bar](/desktop/configuration/appearance/#multi-monitor-output-configtoml)).
+- **Extended workspace mode:** `compositor.workspace.mode` (`independent`, `synchronized`, `globally_unique`) in `~/.config/knave/config.toml` (see [Windows, Workspaces & Rules](/desktop/configuration/windows/#workspaces)).
+- **Automatic update checks:** `[updates]` (`check = true` by default) in `~/.config/knave/config.toml` (see [System, Notifications & Session](/desktop/configuration/session/#updates)).
 - **Non-`.desktop` startup commands with custom arguments:** `[[session.startup]]` in `~/.config/knave/config.toml` (see [System, Notifications & Session](/desktop/configuration/session/#what-requires-manual-file-editing)).
 - **Session environment variables:** `KEY=VALUE` lines in `~/.config/knave/environment` (or the file chosen in **Advanced session settings → Environment file**).
 - **System-wide defaults:** Administrator configuration in `/etc/xdg/knave/config.toml`.

@@ -37,6 +37,29 @@ These settings drive the whole desktop: Knave Shell, Knave apps such as Knave Se
 - **Fit:** Choose **Cover**, **Contain**, or **Stretch**.
 - **Output scale (1–4):** Logical-to-buffer output scale (rounded to `1/120` for fractional Wayland scaling).
 
+### Multi-monitor output (`config.toml`)
+
+Mirroring, default arrangement, and per-monitor overrides are configured in `~/.config/knave/config.toml` under `[compositor.output]` and `[[compositor.output.display]]` (up to 64 entries):
+
+```toml
+[compositor.output]
+mirror = false
+layout = "horizontal" # "horizontal" or "vertical"
+
+[[compositor.output.display]]
+name = "DP-1"
+mode = "2560x1440@144" # DRM/TTY backend; omit to keep preferred mode
+vrr = "fullscreen"     # DRM/TTY backend: "off" (default), "on", or "fullscreen"
+transform = "normal"   # normal, 90, 180, 270, flipped, flipped-90, flipped-180, flipped-270
+scale = 1.5            # finite, 1.0..=4.0 (rounded to 1/120)
+position = [1920, 0]   # explicit logical [x, y] origin (-100000..=100000)
+```
+
+- `name` matches the DRM/Wayland connector name (such as `eDP-1`, `DP-1`, or `HDMI-A-1`) case-insensitively. Later matching rules override only the fields they set.
+- `mode`, `vrr`, and `workspaces` support `*` and `?` wildcards; `transform`, `scale`, and `position` match exact connector names case-insensitively.
+- `mode` (`WIDTHxHEIGHT` or `WIDTHxHEIGHT@HZ`) and `vrr` (`off`, `on`, `fullscreen`) apply on the DRM/TTY backend.
+- `mirror`, `layout`, `mode`, `vrr`, `transform`, `scale`, and `position` reload live with `knave reload`. For per-monitor `workspaces` policies (applied at session startup), see [Windows, Workspaces & Rules](/desktop/configuration/windows/#workspaces).
+
 ## Status bar
 
 ![Knave Settings Status bar General tab](../../../../assets/screenshots/settings-status-bar.png)

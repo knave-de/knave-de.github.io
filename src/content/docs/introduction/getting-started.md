@@ -18,7 +18,7 @@ The installer offers stable and nightly releases, installs dependencies, and reg
 curl -fsSL https://knave-de.github.io/install.sh | bash -s -- --user
 ```
 
-Run the same command with `--help` to see all options, including `--stable`, `--nightly`, and `--dry-run`. The release set includes [Settings](/apps/settings/), [Notes](/apps/notes/), and [Files](/apps/files/).
+Run the same command with `--help` to see all options, including `--stable`, `--nightly`, and `--dry-run`. The release set includes [Settings](/apps/settings/), [Notes](/apps/notes/), and [Files](/apps/files/). Installed systems check for updates automatically and can also check or update manually with `knave update --check` and `knave update`.
 
 ## First session essentials
 
@@ -33,7 +33,7 @@ Continue with [Windows & Tiling](/desktop/windows/), [Overview & Launcher](/desk
 
 ## Explore Knave UI
 
-Knave UI (`0.0.2`) runs independently of the Knave desktop on any Wayland or X11 session. Run the widget gallery from a checkout of [Knave UI](https://github.com/knave-de/knave-ui):
+Knave UI (`0.0.4`) runs independently of the Knave desktop on any Wayland or X11 session. Run the widget gallery from a checkout of [Knave UI](https://github.com/knave-de/knave-ui):
 
 ```sh
 git clone https://github.com/knave-de/knave-ui.git

@@ -24,6 +24,6 @@ Press <kbd>Escape</kbd> or <kbd>Super</kbd> again to close Overview and return t
 ## Search and pinned dock
 
 - **Search applications:** Start typing anywhere in Overview (or click **Search applications…**) to filter installed `.desktop` applications and launch with <kbd>Return</kbd>. Click **All applications** to browse the full catalog.
-- **Pinned dock:** The bottom dock keeps pinned applications and running apps one click away, with active indicators beneath open apps.
+- **Pinned dock:** The bottom dock keeps pinned applications and running apps one click away, with active indicators beneath open apps. Right-click any dock icon to **Pin to the dock** or **Unpin from the dock** directly.
 
-Pin and reorder dock apps in **Knave Settings → Startup & dock**.
+On multi-monitor setups, Overview opens on the focused output and displays the workspaces owned by that output. You can also pin and reorder dock apps in **Knave Settings → Startup & dock**.

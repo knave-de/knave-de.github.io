@@ -23,6 +23,8 @@ title: Keyboard Shortcuts
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Print</kbd> | Copy focused output screenshot to clipboard |
 | <kbd>MOD</kbd>+<kbd>Shift</kbd>+<kbd>Print</kbd> | Copy focused window screenshot to clipboard |
 
+Saved screenshots use local timestamps (`Screenshot_YYYY-MM-DD_HH-MM-SS.png`, appending `-1`, `-2`, … on collisions).
+
 ## Windows & layout
 
 | Shortcut | Action |
@@ -45,6 +47,15 @@ title: Keyboard Shortcuts
 | <kbd>MOD</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> / <kbd>J</kbd> / <kbd>K</kbd> / <kbd>L</kbd> | Move window left / down / up / right |
 | <kbd>MOD</kbd>+<kbd>Tab</kbd> / <kbd>MOD</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd> | Cycle focus forward / backward |
 
+## Monitors
+
+| Shortcut | Action |
+| --- | --- |
+| <kbd>MOD</kbd>+<kbd>\</kbd> | Focus next enabled monitor and move the pointer onto it |
+| <kbd>MOD</kbd>+<kbd>Shift</kbd>+<kbd>\</kbd> | Move focused window to next enabled monitor and follow focus |
+
+`focus-previous-monitor` and `move-to-previous-monitor` are also available as custom bindings or `knave dispatch` actions.
+
 ## Workspaces
 
 | Shortcut | Action |
@@ -53,6 +64,8 @@ title: Keyboard Shortcuts
 | <kbd>MOD</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> .. <kbd>MOD</kbd>+<kbd>Shift</kbd>+<kbd>0</kbd> | Move focused window to workspace 1–10 |
 | <kbd>MOD</kbd>+<kbd>Left</kbd> / <kbd>MOD</kbd>+<kbd>Right</kbd> | Switch to previous / next workspace |
 | <kbd>MOD</kbd>+<kbd>`</kbd> | Return to last active workspace |
+
+In extended multi-monitor setups, workspace shortcuts use local numbers on the focused output by default (`independent` mode); see [Multi-monitor workspaces](/desktop/workspaces/#multi-monitor-workspaces) for `synchronized` and `globally_unique` modes.
 
 ## Media & hardware keys
 

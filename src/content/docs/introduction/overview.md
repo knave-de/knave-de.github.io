@@ -10,8 +10,8 @@ Knave is a Wayland desktop environment for Linux built around automatic window t
 
 - **Knave Desktop ([knave](https://github.com/knave-de/knave)):** Single executable providing the Wayland compositor, session supervisor, status bar, Overview, Quick Settings, notifications, wallpaper, and `knave` CLI.
 - **Portal backend ([xdg-desktop-portal-knave](https://github.com/knave-de/xdg-desktop-portal-knave)):** Screen, window, and workspace sharing, screenshots, global shortcuts, background permissions, and desktop theme preferences.
-- **Companion apps:** [Knave Settings](/apps/settings/) for visual desktop configuration and [Notes](/apps/notes/) for an autosaving note library and tabbed editor.
-- **Knave UI ([knave-ui](https://github.com/knave-de/knave-ui)):** Standalone Rust UI toolkit (`0.0.3`), `wgpu` renderer, and shared CSS engine usable on any Wayland or X11 desktop.
+- **Companion apps:** [Knave Settings](/apps/settings/) for visual desktop configuration, [Notes](/apps/notes/) for an autosaving note library and tabbed editor, and [Files](/apps/files/) for browsing files and portal dialogs.
+- **Knave UI ([knave-ui](https://github.com/knave-de/knave-ui)):** Standalone Rust UI toolkit (`0.0.4`), `wgpu` renderer, and shared CSS engine usable on any Wayland or X11 desktop.
 
 ## Where to go next
 
