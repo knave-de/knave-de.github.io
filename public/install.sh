@@ -20,8 +20,8 @@ SITE_URL=${KNAVE_SITE_URL:-https://knave-de.github.io}
 # whose first '}' would end the expansion.
 DEFAULT_DOWNLOAD_URL='https://github.com/knave-de/{repo}/releases/download/{tag}/{asset}'
 DOWNLOAD_URL=${KNAVE_DOWNLOAD_URL:-$DEFAULT_DOWNLOAD_URL}
-# The nightly set is one rolling prerelease of the knave repo, built from every
-# component's master against the same knave commit.
+# The floating `nightly` release keeps only `nightly.toml`, which points via
+# `[release].tag` to the latest permanent dated prerelease of the knave repo.
 NIGHTLY_REPO=knave
 NIGHTLY_TAG=nightly
 OS_RELEASE=${KNAVE_OS_RELEASE:-/etc/os-release}
@@ -833,10 +833,14 @@ install_release() {
     fi
 
     local component_pattern='^[0-9]+\.[0-9]+\.[0-9]+$'
+    local nightly_release_tag=""
     if [[ $channel == nightly ]]; then
         cp -- "$work/nightly.toml" "$work/manifest.toml"
         release=$(manifest_value "$work/manifest.toml" release version)
         [[ $release =~ ^[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+$ ]] || die "invalid nightly version '$release'."
+        nightly_release_tag=$(manifest_value "$work/manifest.toml" release tag)
+        [[ $nightly_release_tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+$ ]] || die "invalid nightly tag '$nightly_release_tag'."
+        [[ $nightly_release_tag == "v$release" ]] || die "nightly tag '$nightly_release_tag' does not match version '$release'."
         component_pattern='^[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+$'
     else
         cp -- "$work/stable.toml" "$work/manifest.toml"
@@ -877,7 +881,7 @@ install_release() {
         tag="v$version"
         repo=$name release_tag=$tag
         if [[ $channel == nightly ]]; then
-            repo=$NIGHTLY_REPO release_tag=$NIGHTLY_TAG
+            repo=$NIGHTLY_REPO release_tag=$nightly_release_tag
         fi
         sums="$work/$name.sums"
         fetch "$(download_url "$repo" "$release_tag" SHA256SUMS.txt)" "$sums"
