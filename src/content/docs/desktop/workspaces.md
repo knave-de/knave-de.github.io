@@ -36,10 +36,10 @@ Change swipe directions or set an action to **None** (to pass three-finger swipe
 
 In extended multi-monitor layouts, each status bar and Overview show the workspaces owned by their own output. Click a monitor or press <kbd>MOD</kbd>+<kbd>\</kbd> to focus it; press <kbd>MOD</kbd>+<kbd>Shift</kbd>+<kbd>\</kbd> to move the focused window to the next monitor and follow focus.
 
-Choose the extended workspace policy at session startup with `compositor.workspace.mode` in `~/.config/knave/config.toml` (see [Windows, Workspaces & Rules](/desktop/configuration/windows/#workspaces)):
+Choose the extended workspace policy at session startup in **Knave Settings → Workspaces** (`compositor.workspace.mode` in `~/.config/knave/config.toml`; see [Windows, Workspaces & Rules](/desktop/configuration/windows/#workspaces)):
 
-- **`independent` (default):** Each output has its own workspace list, local numbering starting at `1`, and independent dynamic growth. Display rules can override each output's starting `count` and whether it grows (`dynamic`).
-- **`synchronized`:** Switching workspaces moves every output to the same workspace number together while keeping each output's windows and tiling area separate. When **Skip empty** is enabled, empty synchronized groups are skipped as a unit.
-- **`globally_unique`:** Each workspace has a unique global ID owned by one output. A numbered shortcut focuses the output that owns that workspace, while relative shortcuts and history stay on the focused output. Display rules can set each output's `count`, `dynamic` growth, and optional initial `ids`.
+- **Independent per monitor** (`independent`, default): Each output has its own workspace list, local numbering starting at `1`, and independent dynamic growth. Configure per-output counts and growth under **Display → Display overrides**.
+- **Synchronized across monitors** (`synchronized`): Switching workspaces moves every output to the same workspace number together while keeping each output's windows and tiling area separate. When **Skip empty workspaces** is enabled, empty synchronized groups are skipped as a unit.
+- **Globally unique IDs** (`globally_unique`): Each workspace has a unique global ID owned by one output. A numbered shortcut focuses the output that owns that workspace, while relative shortcuts and history stay on the focused output. Configure each output's count, dynamic growth, and optional initial IDs under **Display → Display overrides**.
 
 **Local vs. global IDs:** Keyboard shortcuts and relative navigation use local workspace numbers on the focused output (except numbered shortcuts in `globally_unique` mode, which target global ownership). `knave snapshot` and explicit `knave dispatch workspace` / `move-to-workspace` arguments always use global IDs. Single-output and mirrored setups share a single workspace list.
