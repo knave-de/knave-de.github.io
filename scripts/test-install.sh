@@ -48,16 +48,20 @@ SH
     (cd "$work/dl/$name/$tag" && sha256sum ./*.tar.gz | sed 's#  \./#  #' >SHA256SUMS.txt)
 }
 
-# make_nightly NAME VERSION KNAVE_CORE [DISTRO]
-# Moves a fake build into the rolling knave/nightly release with one SHA256SUMS.
+# make_nightly RELEASE_TAG NAME VERSION KNAVE_CORE [DISTRO]
+# Moves a fake build into knave/<RELEASE_TAG> with one SHA256SUMS.
 make_nightly() {
+    local release_tag=$1
+    shift
     local name=$1 version=$2 distro=${4:-}
     make_component "$@"
     local tag="v$version" suffix=""
     [[ -n $distro ]] && suffix="-$distro"
-    mkdir -p "$work/dl/knave/nightly"
-    mv "$work/dl/$name/$tag/$name-$tag-linux-x86_64$suffix.tar.gz" "$work/dl/knave/nightly/"
-    (cd "$work/dl/knave/nightly" && sha256sum ./*.tar.gz | sed 's#  \./#  #' >SHA256SUMS.txt)
+    mkdir -p "$work/dl/knave/$release_tag"
+    if [[ "$name/$tag" != "knave/$release_tag" ]]; then
+        mv "$work/dl/$name/$tag/$name-$tag-linux-x86_64$suffix.tar.gz" "$work/dl/knave/$release_tag/"
+    fi
+    (cd "$work/dl/knave/$release_tag" && sha256sum ./*.tar.gz | sed 's#  \./#  #' >SHA256SUMS.txt)
 }
 
 write_site() {
@@ -807,13 +811,16 @@ date = "2026-12-19T19:45:24Z"
 knave = "0.0.1"
 knave-files = "0.0.1"
 TOML
-nv=0.0.1-nightly.20261220.3
-make_nightly knave "$nv" "v$nv" arch
-make_nightly knave-files 0.0.1-nightly.20261220.3 "v$nv"
+nv=0.0.2-nightly.20261220.3
+nt="v$nv"
+make_nightly "$nt" knave "$nv" "$nt" arch
+make_nightly "$nt" knave-files 0.0.2-nightly.20261220.3 "$nt"
 write_nightly() {
+    mkdir -p "$work/dl/knave/nightly"
     cat >"$work/dl/knave/nightly/nightly.toml" <<TOML
 [release]
 version = "$nv"
+tag = "${2:-$nt}"
 date = "$1"
 
 [components]
@@ -823,14 +830,14 @@ TOML
 }
 write_nightly 2026-12-20T00:12:34Z
 run --dry-run >"$work/out" 2>&1 || fail "auto channel: $(cat "$work/out")"
-grep -q 'Installing nightly, the most recently published' "$work/out" && grep -q '==> Knave 0.0.1-nightly.20261220.3 for arch' "$work/out" &&
-    grep -q 'All 2 components verified against knave v0.0.1-nightly.20261220.3' "$work/out" &&
+grep -q 'Installing nightly, the most recently published' "$work/out" && grep -q '==> Knave 0.0.2-nightly.20261220.3 for arch' "$work/out" &&
+    grep -q 'All 2 components verified against knave v0.0.2-nightly.20261220.3' "$work/out" &&
     ok "without a terminal the newer nightly is installed"
 write_nightly 2026-12-19T10:00:00Z
 run --dry-run >"$work/out" 2>&1 || fail "older nightly: $(cat "$work/out")"
 grep -q 'Installing stable' "$work/out" && grep -q '==> Knave 0.0.1 for arch' "$work/out" &&
     ok "a nightly older than the stable release suggests stable"
-run --nightly --dry-run >"$work/out" 2>&1 && grep -q '==> Knave 0.0.1-nightly.20261220.3' "$work/out" &&
+run --nightly --dry-run >"$work/out" 2>&1 && grep -q '==> Knave 0.0.2-nightly.20261220.3' "$work/out" &&
     ok "--nightly installs the nightly even when stable is newer"
 write_nightly 2026-12-20T00:12:34Z
 run --stable --dry-run >"$work/out" 2>&1 && grep -q '==> Knave 0.0.1 for arch' "$work/out" && ! grep -q nightly "$work/out" &&
@@ -845,7 +852,7 @@ grep -q 'Choice \[n\]' "$work/out" && grep -q '==> Knave 0.0.1 for arch' "$work/
     ok "the prompt suggests the newer nightly and honors 's'"
 printf '\n' >"$work/answer-empty"
 TEST_TTY=$work/answer-empty run --dry-run --no-deps >"$work/out" 2>&1 || fail "prompt default: $(cat "$work/out")"
-grep -q '==> Knave 0.0.1-nightly.20261220.3' "$work/out" && ok "Enter takes the suggested channel"
+grep -q '==> Knave 0.0.2-nightly.20261220.3' "$work/out" && ok "Enter takes the suggested channel"
 reset_home
 TEST_TTY=$work/no-tty run --nightly --no-deps >"$work/out" 2>&1 || fail "nightly install: $(cat "$work/out")"
 grep -qx 'channel=nightly' "$work/prefix/share/knave/install/installed" &&
@@ -855,17 +862,21 @@ grep -qx 'channel=nightly' "$work/prefix/share/knave/install/installed" &&
 printf 'x\n' >"$work/answer-x"
 TEST_TTY=$work/answer-x run --dry-run >"$work/out" 2>&1 && fail "an unknown answer should abort"
 ok "an unknown channel answer aborts"
-make_nightly knave-files 0.0.1-nightly.20261220.3 v0.0.1
+make_nightly "$nt" knave-files 0.0.2-nightly.20261220.3 v0.0.1
 run --nightly --dry-run >"$work/out" 2>&1 && fail "nightly built against stable core should fail"
 grep -q 'Refusing an incompatible set' "$work/out" && ok "a nightly component built against another core is refused"
-make_nightly knave-files 0.0.1-nightly.20261220.3 "v$nv"
+make_nightly "$nt" knave-files 0.0.2-nightly.20261220.3 "$nt"
 rm "$work/dl/knave/nightly/nightly.toml"
 run --dry-run >"$work/out" 2>&1 && grep -q 'no nightly build is published; installing stable 0.0.1' "$work/out" &&
     ok "falls back to stable when no nightly is published"
 run --nightly --dry-run >"$work/out" 2>&1 && fail "--nightly without a nightly should fail"
 ok "--nightly fails when no nightly is published"
+write_nightly 2026-12-20T00:12:34Z v0.0.3-nightly.20261220.3
+run --nightly --dry-run >"$work/out" 2>&1 && fail "mismatched nightly tag should fail"
+grep -q 'does not match version' "$work/out" && ok "the nightly tag must match the nightly version"
 write_nightly 2026-12-20T00:12:34Z
-sed -i 's/^version = .*/version = "0.0.2-nightly.20261220.3"/' "$work/dl/knave/nightly/nightly.toml"
+sed -i 's/^version = .*/version = "0.0.3-nightly.20261220.3"/' "$work/dl/knave/nightly/nightly.toml"
+sed -i 's/^tag = .*/tag = "v0.0.3-nightly.20261220.3"/' "$work/dl/knave/nightly/nightly.toml"
 run --nightly --dry-run >"$work/out" 2>&1 && fail "nightly version differing from knave should fail"
 grep -q 'does not match its knave version' "$work/out" && ok "the nightly version must equal knave's"
 
