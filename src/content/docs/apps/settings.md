@@ -18,7 +18,7 @@ See the [installation guide](/introduction/getting-started/) to install Knave an
 
 - **Desktop:** Appearance, Display, Status bar, Windows, Workspaces, Window rules — see [Appearance, Display & Status Bar](/desktop/configuration/appearance/) and [Windows, Workspaces & Rules](/desktop/configuration/windows/).
 - **Input:** Input & devices, Keyboard, Shortcuts, Gestures — see [Input, Keyboard, Shortcuts & Gestures](/desktop/configuration/input/).
-- **System:** Notifications, Screen lock, Accessibility, Quick settings, Startup & dock — see [System, Notifications & Session](/desktop/configuration/session/).
+- **System:** Notifications, Screen lock, Accessibility, Quick settings, Startup & dock, Environment, Updates — see [System, Notifications & Session](/desktop/configuration/session/).
 
 ## How Settings saves changes
 

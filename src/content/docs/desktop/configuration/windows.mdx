@@ -34,31 +34,16 @@ Configure window decorations, layout behavior, borders, gaps, visual effects, wo
 
 ![Knave Settings Workspaces page](../../../../assets/screenshots/settings-workspaces.png)
 
+- **Multi-monitor workspace mode:** Choose how extended displays manage workspaces (applied at the next session start):
+  - **Independent per monitor** (default): Each output has its own workspace list, local numbering starting at `1`, and independent dynamic growth.
+  - **Synchronized across monitors:** Outputs switch to the same workspace number together while keeping separate windows and tiling areas; **Skip empty workspaces** skips empty synchronized groups as a unit.
+  - **Globally unique IDs:** Each workspace has a unique global ID owned by one output. Optional **Workspace IDs (comma-separated)** (`1–4096`) reserve initial IDs per monitor; remaining slots are assigned round-robin in output order, and dynamic workspaces append after the largest initial ID.
 - **Permanent workspaces (1–4095):** Number of fixed workspaces kept permanently available (`1` by default); dynamic workspaces still grow past this count as needed.
-- **Skip empty:** When enabled, next/previous workspace shortcuts and three-finger horizontal swipes skip empty workspaces.
+- **Skip empty workspaces:** When enabled, next/previous workspace shortcuts and three-finger horizontal swipes skip empty workspaces.
 
-### Extended workspace modes (`config.toml`)
+For per-monitor workspace counts, dynamic growth, and explicit global IDs, open **Knave Settings → Display → Display overrides** and toggle **Custom workspace policy** on a display rule (unmatched outputs start with **Permanent workspaces** and grow dynamically; changes take effect at the next session start). In **Synchronized across monitors** mode, new per-display workspace toggles are hidden while existing entries stay visible for inspection or removal.
 
-Multi-monitor workspace policy is configured at session startup in `~/.config/knave/config.toml` under `[compositor.workspace]` and optional `workspaces` tables on `[[compositor.output.display]]` rules:
-
-```toml
-[compositor.workspace]
-mode = "globally_unique" # "independent" (default), "synchronized", or "globally_unique"
-predefined = 2
-
-[[compositor.output.display]]
-name = "DP-1"
-workspaces = { count = 1, dynamic = false }
-
-[[compositor.output.display]]
-name = "DP-2"
-workspaces = { count = 3, dynamic = false, ids = [2, 4, 6] }
-```
-
-- **`independent` (default):** Each output has local workspace numbers starting at `1` and its own count/growth policy (omit `ids`).
-- **`synchronized`:** Outputs switch to the same workspace number together while keeping separate windows and tiling areas; **Skip empty** skips empty synchronized groups as a unit.
-- **`globally_unique`:** Workspaces have unique global IDs owned by one output. Optional `ids` (`1..=4096`) reserve initial IDs per monitor; remaining slots are assigned round-robin in output order, and dynamic workspaces append after the largest initial ID.
-- Unmatched outputs start with `predefined` workspaces and grow dynamically. Changes to `mode` and per-display `workspaces` take effect on the next session start.
+Equivalent `config.toml` keys live under `[compositor.workspace]` (`mode`, `predefined`, `skip_empty`) and `[[compositor.output.display]].workspaces` (`count`, `dynamic`, `ids`).
 
 ## Window rules
 

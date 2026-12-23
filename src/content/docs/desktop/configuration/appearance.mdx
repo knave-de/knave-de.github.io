@@ -37,28 +37,23 @@ These settings drive the whole desktop: Knave Shell, Knave apps such as Knave Se
 - **Fit:** Choose **Cover**, **Contain**, or **Stretch**.
 - **Output scale (1–4):** Logical-to-buffer output scale (rounded to `1/120` for fractional Wayland scaling).
 
-### Multi-monitor output (`config.toml`)
+### Displays & arrangement
 
-Mirroring, default arrangement, and per-monitor overrides are configured in `~/.config/knave/config.toml` under `[compositor.output]` and `[[compositor.output.display]]` (up to 64 entries):
+Scroll down on **Display** to configure mirroring, default multi-monitor layout, and per-connector overrides (up to 64 entries under `[[compositor.output.display]]`):
 
-```toml
-[compositor.output]
-mirror = false
-layout = "horizontal" # "horizontal" or "vertical"
+![Knave Settings Display overrides showing mode, VRR, rotation, scale, position, and workspace policy](../../../../assets/screenshots/settings-display-overrides.png)
 
-[[compositor.output.display]]
-name = "DP-1"
-mode = "2560x1440@144" # DRM/TTY backend; omit to keep preferred mode
-vrr = "fullscreen"     # DRM/TTY backend: "off" (default), "on", or "fullscreen"
-transform = "normal"   # normal, 90, 180, 270, flipped, flipped-90, flipped-180, flipped-270
-scale = 1.5            # finite, 1.0..=4.0 (rounded to 1/120)
-position = [1920, 0]   # explicit logical [x, y] origin (-100000..=100000)
-```
+- **Multi-monitor layout:** Choose **Horizontal** (default) or **Vertical** arrangement when explicit per-monitor positions are unset.
+- **Mirror primary display:** Mirror the primary output's workspace onto the secondary output.
+- **Display overrides:** Click **Add display override** to configure a connector by **Output name (e.g. DP-1, eDP-1)** (matched case-insensitively; later matching rules override only the fields they set):
+  - **Mode (WIDTHxHEIGHT[@HZ]):** Resolution and optional refresh rate (DRM/TTY backend; leave blank to keep the preferred mode; supports `*` and `?` wildcards).
+  - **Variable refresh rate (VRR):** Choose **Off** (default), **On**, or **Fullscreen** (DRM/TTY backend; supports `*` and `?` wildcards).
+  - **Rotation & flip:** Choose **Inherit**, **Normal**, **90°**, **180°**, **270°**, or flipped variants (exact case-insensitive match).
+  - **Scale (1–4):** Finite per-display scale rounded to `1/120` (exact case-insensitive match).
+  - **Position (x, y):** Explicit logical origin entered as `x, y` within `-100000..=100000` (exact case-insensitive match).
+  - **Custom workspace policy:** Set **Workspace count (1–4095)**, **Grow workspaces dynamically**, and—when **Multi-monitor workspace mode** is **Globally unique IDs**—optional **Workspace IDs (comma-separated)** (supports `*` and `?` wildcards).
 
-- `name` matches the DRM/Wayland connector name (such as `eDP-1`, `DP-1`, or `HDMI-A-1`) case-insensitively. Later matching rules override only the fields they set.
-- `mode`, `vrr`, and `workspaces` support `*` and `?` wildcards; `transform`, `scale`, and `position` match exact connector names case-insensitively.
-- `mode` (`WIDTHxHEIGHT` or `WIDTHxHEIGHT@HZ`) and `vrr` (`off`, `on`, `fullscreen`) apply on the DRM/TTY backend.
-- `mirror`, `layout`, `mode`, `vrr`, `transform`, `scale`, and `position` reload live with `knave reload`. For per-monitor `workspaces` policies (applied at session startup), see [Windows, Workspaces & Rules](/desktop/configuration/windows/#workspaces).
+**Live reload vs. next login:** Layout, mirroring, mode, VRR, rotation, scale, and position apply immediately with **Save & reload** (`knave reload`). Per-display workspace policy changes apply at the next session start; see [Windows, Workspaces & Rules](/desktop/configuration/windows/#workspaces).
 
 ## Status bar
 
