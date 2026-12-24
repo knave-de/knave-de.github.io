@@ -3,8 +3,32 @@ import logoLight from '../assets/knave-logo-light.svg';
 import logoDark from '../assets/knave-logo-dark.svg';
 
 const { title, hero } = Astro.locals.starlightRoute.entry.data;
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': 'https://knave-de.github.io/#website',
+      url: 'https://knave-de.github.io/',
+      name: 'Knave Desktop Environment',
+      alternateName: ['Knave DE', 'Knave'],
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Knave Desktop Environment',
+      alternateName: 'Knave DE',
+      url: 'https://knave-de.github.io/',
+      operatingSystem: 'Linux',
+      applicationCategory: 'DesktopEnhancementApplication',
+      description: 'An independent, tiling-first Wayland desktop environment for Linux, written in Rust.',
+      sameAs: 'https://github.com/knave-de/knave',
+    },
+  ],
+};
 const installCommand = 'curl -fsSL https://knave-de.github.io/install.sh | bash';
 ---
+
+<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
 <div class="knave-landing not-content">
   <h1 class="knave-landing-title">
@@ -39,6 +63,7 @@ const installCommand = 'curl -fsSL https://knave-de.github.io/install.sh | bash'
   <nav class="knave-landing-links" aria-label="Documentation">
     <a href="/introduction/getting-started/">Getting Started</a>
     <a href="/introduction/overview/">Docs</a>
+    <a href="https://github.com/knave-de/knave">GitHub</a>
   </nav>
 </div>
 
