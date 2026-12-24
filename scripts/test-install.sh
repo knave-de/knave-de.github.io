@@ -429,6 +429,22 @@ for distro in arch fedora debian; do
     done
 done
 ok "xdg-utils, wl-clipboard, swaylock and upower are required everywhere"
+for distro in arch fedora; do
+    required=$(plan_group "$work/plan-$distro" required)
+    recommended=$(plan_group "$work/plan-$distro" recommended)
+    [[ " $required " == *" dconf "* ]] || fail "$distro: dconf should be required"
+    [[ " $recommended " != *" dconf "* ]] || fail "$distro: dconf should not be recommended"
+    [[ " $recommended " == *" gsettings-desktop-schemas "* ]] || fail "$distro: gsettings-desktop-schemas should remain recommended"
+done
+debian_required=$(plan_group "$work/plan-debian" required)
+debian_recommended=$(plan_group "$work/plan-debian" recommended)
+[[ " $debian_required " == *" dconf-cli "* ]] || fail "debian: dconf-cli should be required"
+[[ " $debian_recommended " != *" dconf-cli "* ]] || fail "debian: dconf-cli should not be recommended"
+[[ " $debian_recommended " == *" dconf-gsettings-backend "* &&
+    " $debian_recommended " == *" gsettings-desktop-schemas "* &&
+    " $debian_required " == *" libglib2.0-bin "* ]] ||
+    fail "debian: optional GTK appearance packages should remain recommended (and libglib2.0-bin required by knave-files)"
+ok "dconf executable is required everywhere (dconf-cli on debian) and optional GTK appearance packages stay recommended"
 printf 'ID=debian\n' >"$work/os-release"
 reset_state
 printf '*\n' >"$work/state/pkgs-missing"
@@ -591,6 +607,16 @@ if [[ -n $update_line && -n $install_line && $update_line -lt $install_line ]] &
     ok "debian runs apt-get update, then apt-get install -y with the missing packages"
 else
     fail "debian runs apt-get update, then apt-get install -y with the missing packages"
+fi
+reset_home
+reset_state
+set_missing dconf-cli dconf-gsettings-backend
+run --yes --no-recommended >"$work/out" 2>&1 || fail "debian --no-recommended: $(cat "$work/out")"
+if [[ $(installed_by_pm '^apt-get install -y ' 3) == "dconf-cli" ]] &&
+        ! grep -q 'dconf-gsettings-backend' "$work/out"; then
+    ok "debian --no-recommended still installs dconf-cli without dconf-gsettings-backend"
+else
+    fail "debian --no-recommended still installs dconf-cli without dconf-gsettings-backend"
 fi
 rm "$work/dl/knave/v0.0.1/knave-v0.0.1-linux-x86_64-debian.tar.gz"
 make_component knave 0.0.1 v0.0.1 arch
