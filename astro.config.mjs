@@ -6,7 +6,10 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Knave',
-      description: 'Documentation for the Knave Linux desktop environment, companion apps, and Knave UI toolkit.',
+      description: 'Knave DE is an independent, tiling-first Wayland desktop environment for Linux, written in Rust. Explore the desktop, companion apps, and Knave UI toolkit.',
+      head: [
+        { tag: 'meta', attrs: { property: 'og:site_name', content: 'Knave Desktop Environment' } },
+      ],
       logo: {
         light: './src/assets/knave-logo-light.svg',
         dark: './src/assets/knave-logo-dark.svg',
