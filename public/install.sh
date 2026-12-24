@@ -285,6 +285,8 @@ dependency_table() {
         "glib2" "glib2" "libglib2.0-0t64"
     dep knave required "D-Bus session bus and dbus-update-activation-environment (session start)" \
         "dbus" "dbus-tools" "dbus-bin dbus-user-session"
+    dep knave required "GTK window-button policy compiler (dconf, session start)" \
+        "dconf" "dconf" "dconf-cli"
     dep knave required "screen lock (Villain session lock; package provides the PAM config)" \
         "swaylock" "swaylock" "swaylock"
     dep knave required "xdg-open for the screenshot notification action" \
@@ -321,8 +323,8 @@ dependency_table() {
     dep knave recommended "X11 applications (Xwayland)" \
         "xorg-xwayland" "xorg-x11-server-Xwayland" "xwayland"
     dep knave recommended "GTK appearance sync (gsettings, dconf backend, schemas)" \
-        "glib2 dconf gsettings-desktop-schemas" \
-        "glib2 dconf gsettings-desktop-schemas" \
+        "glib2 gsettings-desktop-schemas" \
+        "glib2 gsettings-desktop-schemas" \
         "libglib2.0-bin dconf-gsettings-backend gsettings-desktop-schemas"
     dep knave recommended "battery charge limit helper (pkexec)" \
         "polkit" "polkit" "pkexec"
