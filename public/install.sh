@@ -6,7 +6,8 @@
 #
 # Installs one published Knave release set, stable or nightly (system-wide into /usr/local by
 # default, or into ~/.local with --user): the exact component versions named
-# in https://knave-de.github.io/releases/<version>.toml. Every tarball is
+# in https://knave-de.github.io/releases/<version>.toml. --nightly resolves
+# to the most recent published set, nightly or stable. Every tarball is
 # downloaded and verified, and all components must have been built against the
 # same knave core tag, before anything is installed. It then installs the
 # system packages those components need at run time (see dependency_table) and
@@ -41,8 +42,8 @@ Usage: install.sh [options]
 
 Options:
   --stable            Install the current stable release.
-  --nightly           Install the latest nightly build (every component's master,
-                      built against the same knave commit).
+  --nightly           Install the newest published release: the nightly build when
+                      it is newer than stable, otherwise the stable release.
   --release VERSION   Install this stable Knave release.
   --system            Install into /usr/local and register the Knave login session
                       (default; the component installers use sudo when needed).
@@ -67,7 +68,8 @@ skip the step with --no-deps / --no-services.
 
 Without --stable, --nightly or --release, the installer asks which one to
 install and suggests whichever was published more recently; without a terminal
-(or with --yes) it takes that suggestion.
+(or with --yes) it takes that suggestion. --nightly always installs whichever
+of nightly or stable was published more recently.
 USAGE
 }
 
@@ -121,13 +123,26 @@ manifest_date() {
     printf '%s' "$date"
 }
 
+# newer_channel STABLE_MANIFEST NIGHTLY_MANIFEST -> prints stable|nightly
+newer_channel() {
+    local stable=$1 nightly=$2
+    local stable_date nightly_date
+    stable_date=$(manifest_date "$stable")
+    nightly_date=$(manifest_date "$nightly")
+    if [[ $nightly_date > $stable_date ]]; then
+        printf nightly
+    else
+        printf stable
+    fi
+}
+
 # choose_channel STABLE_MANIFEST NIGHTLY_MANIFEST ASSUME_YES -> prints stable|nightly
 choose_channel() {
     local stable=$1 nightly=$2 assume_yes=$3
-    local stable_date nightly_date suggested=stable answer
+    local stable_date nightly_date suggested answer
     stable_date=$(manifest_date "$stable")
     nightly_date=$(manifest_date "$nightly")
-    [[ $nightly_date > $stable_date ]] && suggested=nightly
+    suggested=$(newer_channel "$stable" "$nightly")
     if [[ $assume_yes == no ]] && can_prompt; then
         {
             printf 'Which Knave do you want to install?\n'
@@ -811,23 +826,25 @@ install_release() {
     # shellcheck disable=SC2064 # expand now: $work is local
     trap "rm -rf -- '$work'" EXIT
 
-    # An explicit --release is a stable release; otherwise compare both channels.
+    # An explicit --release pins a stable release; otherwise stable is always
+    # one candidate, including for --nightly so it can install the newest set.
     [[ -n $release ]] && channel=stable
-    if [[ $channel != nightly ]]; then
-        if [[ -z $release ]]; then
-            fetch "$SITE_URL/releases/stable" "$work/stable"
-            release=$(tr -d '[:space:]' <"$work/stable")
-        fi
-        [[ $release =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "invalid release version '$release'."
-        fetch "$SITE_URL/releases/$release.toml" "$work/stable.toml"
+    if [[ -z $release ]]; then
+        fetch "$SITE_URL/releases/stable" "$work/stable"
+        release=$(tr -d '[:space:]' <"$work/stable")
     fi
+    [[ $release =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "invalid release version '$release'."
+    fetch "$SITE_URL/releases/$release.toml" "$work/stable.toml"
     if [[ $channel != stable ]]; then
         local nightly_url
         nightly_url=$(download_url "$NIGHTLY_REPO" "$NIGHTLY_TAG" nightly.toml)
         if curl --proto '=https,file' --tlsv1.2 -fsSL --retry 3 -o "$work/nightly.toml" "$nightly_url" 2>/dev/null; then
-            [[ -z $channel ]] && channel=$(choose_channel "$work/stable.toml" "$work/nightly.toml" "$assume_yes")
-        elif [[ $channel == nightly ]]; then
-            die "no nightly build is published ($nightly_url)."
+            if [[ -z $channel ]]; then
+                channel=$(choose_channel "$work/stable.toml" "$work/nightly.toml" "$assume_yes")
+            elif [[ $(newer_channel "$work/stable.toml" "$work/nightly.toml") == stable ]]; then
+                warn "the latest nightly is older than stable $release; installing stable."
+                channel=stable
+            fi
         else
             warn "no nightly build is published; installing stable $release."
             channel=stable
