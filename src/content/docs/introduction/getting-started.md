@@ -18,7 +18,7 @@ The installer offers stable and nightly releases, installs dependencies, and reg
 curl -fsSL https://knave-de.github.io/install.sh | bash -s -- --user
 ```
 
-Run the same command with `--help` to see all options, including `--stable`, `--nightly`, and `--dry-run`. The release set includes [Settings](/apps/settings/), [Notes](/apps/notes/), and [Files](/apps/files/). Installed systems check for updates automatically and can also check or update manually with `knave update --check` and `knave update`.
+Run the same command with `--help` to see all options, including `--stable`, `--nightly`, and `--dry-run`. `--nightly` always installs the newest published release: the nightly build when it is newer than stable, and the stable release otherwise. The release set includes [Settings](/apps/settings/), [Notes](/apps/notes/), and [Files](/apps/files/). Installed systems check for updates automatically and can also check or update manually with `knave update --check` and `knave update`.
 
 ## First session essentials
 

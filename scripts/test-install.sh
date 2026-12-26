@@ -863,8 +863,15 @@ write_nightly 2026-12-19T10:00:00Z
 run --dry-run >"$work/out" 2>&1 || fail "older nightly: $(cat "$work/out")"
 grep -q 'Installing stable' "$work/out" && grep -q '==> Knave 0.0.1 for arch' "$work/out" &&
     ok "a nightly older than the stable release suggests stable"
-run --nightly --dry-run >"$work/out" 2>&1 && grep -q '==> Knave 0.0.2-nightly.20261220.3' "$work/out" &&
-    ok "--nightly installs the nightly even when stable is newer"
+run --nightly --dry-run >"$work/out" 2>&1 || fail "--nightly older than stable: $(cat "$work/out")"
+grep -q 'the latest nightly is older than stable 0.0.1; installing stable' "$work/out" &&
+    grep -q '==> Knave 0.0.1 for arch' "$work/out" && ! grep -q '0.0.2-nightly' "$work/out" &&
+    ok "--nightly installs the newer stable release when the nightly is older"
+reset_home
+TEST_TTY=$work/no-tty run --nightly --no-deps >"$work/out" 2>&1 || fail "--nightly fallback install: $(cat "$work/out")"
+grep -qx 'release=0.0.1' "$work/prefix/share/knave/install/installed" &&
+    grep -qx 'channel=stable' "$work/prefix/share/knave/install/installed" &&
+    ok "--nightly records stable when it installs the stable release"
 write_nightly 2026-12-20T00:12:34Z
 run --stable --dry-run >"$work/out" 2>&1 && grep -q '==> Knave 0.0.1 for arch' "$work/out" && ! grep -q nightly "$work/out" &&
     ok "--stable never looks at the nightly"
@@ -895,8 +902,10 @@ make_nightly "$nt" knave-files 0.0.2-nightly.20261220.3 "$nt"
 rm "$work/dl/knave/nightly/nightly.toml"
 run --dry-run >"$work/out" 2>&1 && grep -q 'no nightly build is published; installing stable 0.0.1' "$work/out" &&
     ok "falls back to stable when no nightly is published"
-run --nightly --dry-run >"$work/out" 2>&1 && fail "--nightly without a nightly should fail"
-ok "--nightly fails when no nightly is published"
+run --nightly --dry-run >"$work/out" 2>&1 || fail "--nightly without a nightly: $(cat "$work/out")"
+grep -q 'no nightly build is published; installing stable 0.0.1' "$work/out" &&
+    grep -q '==> Knave 0.0.1 for arch' "$work/out" &&
+    ok "--nightly falls back to stable when no nightly is published"
 write_nightly 2026-12-20T00:12:34Z v0.0.3-nightly.20261220.3
 run --nightly --dry-run >"$work/out" 2>&1 && fail "mismatched nightly tag should fail"
 grep -q 'does not match version' "$work/out" && ok "the nightly tag must match the nightly version"
