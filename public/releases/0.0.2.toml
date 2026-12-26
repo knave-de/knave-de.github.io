@@ -1,0 +1,11 @@
+[release]
+version = "0.0.2"
+date = "2026-12-26T06:48:47Z"
+
+[components]
+knave = "0.0.2"
+xdg-desktop-portal-knave = "0.0.2"
+knave-settings = "0.0.3"
+knave-files = "0.0.2"
+knave-notepad = "0.0.3"
+knave-welcome = "0.0.3"
