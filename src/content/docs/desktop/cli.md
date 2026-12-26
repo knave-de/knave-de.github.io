@@ -64,7 +64,12 @@ Customize or override any screenshot shortcut in **Knave Settings → Shortcuts*
 | `knave dispatch next-workspace` / `previous-workspace` / `last-workspace` | Relative workspace navigation |
 | `knave dispatch focus-next-monitor` / `focus-previous-monitor` | Focus the next or previous enabled monitor and move the pointer onto it |
 | `knave dispatch move-to-next-monitor` / `move-to-previous-monitor` | Move the focused window to the next or previous enabled monitor and follow focus |
-| `knave dispatch resize-master <delta>` / `reset-master` | Adjust (-80..-1 or 1..80) or reset master split |
+| `knave dispatch resize-master <delta>` | Adjust the active workspace's master size by `-80..-1` or `1..80` percentage points (positive always grows master, clamped to `10–90%`) |
+| `knave dispatch set-master-position <left\|right\|top\|bottom>` | Set the active workspace's master window side |
+| `knave dispatch cycle-master-position [next\|previous]` | Cycle the active workspace's master position clockwise (`next`, default) or counter-clockwise (`previous`) |
+| `knave dispatch promote-master` | Swap the focused tiled window with master (or master with the first stack window when master is focused) |
+| `knave dispatch reset-master` | Reset only the active workspace's master ratio to the configured default |
+| `knave dispatch reset-layout` | Reset the active workspace's master ratio, master position, and custom stack weights to configured defaults |
 | `knave dispatch move-window` / `resize-window` | Start interactive pointer move or resize |
 | `knave dispatch exec <program> [args...]` | Launch a program inside the Knave session |
 | `knave dispatch lock` / `quit` | Lock the screen or ask the compositor to shut down |

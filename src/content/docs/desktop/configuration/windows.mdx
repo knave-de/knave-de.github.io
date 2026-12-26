@@ -6,18 +6,44 @@ Configure window decorations, layout behavior, borders, gaps, visual effects, wo
 
 ## Windows
 
-### Titlebar & behavior
-
-![Knave Settings Windows Titlebar tab](../../../../assets/screenshots/settings-windows.png)
-
-- **Show compositor titlebars:** Choose **Inherit**, **Enabled**, or **Disabled**. Disabling hides Villain's server-side titlebars while keeping server-side decoration negotiation active so capable apps stay borderless without drawing fallback client titlebars.
-- **GTK titlebar buttons:** Independently choose **Inherit** (follows compositor titlebars), **Auto**, **Standard** (`:minimize,maximize,close`), or **None** (`:`).
+### Behavior
 
 ![Knave Settings Windows Behavior tab](../../../../assets/screenshots/settings-windows-behavior.png)
 
+- **Show server-side window titlebars:** Toggle Villain's server-side titlebars. Disabling keeps server-side decoration negotiation active so capable apps stay borderless without drawing fallback client titlebars.
+- **GTK window action buttons:** Independently choose **Follow titlebars (auto)**, **Standard (minimize, maximize, close)**, or **None** (`:`).
 - **Window switching order:** Switch between **Layout order** (master then stack) and **Most recently used** for focus cycling (<kbd>MOD</kbd>+<kbd>Tab</kbd>).
 - **Follow new windows to their assigned workspace:** Automatically switch workspaces when a newly opened window matches a workspace rule.
-- **Master width (10–90%):** Default width share for the master tile (`50%` by default). Dragging a divider or pressing <kbd>MOD</kbd>+<kbd>Ctrl</kbd>+<kbd>Left</kbd>/<kbd>Right</kbd> creates a temporary per-workspace override until reset or restart.
+
+### Tiling layout
+
+![Knave Settings Windows Tiling layout tab](../../../../assets/screenshots/settings-windows-tiling.png)
+
+Open **Knave Settings → Windows → Tiling layout** to configure master-and-stack defaults under `[compositor.layout]` with a live **Layout preview** diagram (**Master**, **Stack**, **Focused**, and **New window**):
+
+- **Master position** (`master_position`): Choose **Left** (default), **Right**, **Top**, or **Bottom**. `left` and `right` split horizontally with a vertical stack; `top` and `bottom` split vertically with a horizontal stack. A single tiled window still fills the usable area.
+- **Master size** (`master_percent`, `10–90%`, default `50%`): Default share of the workspace for the master tile along the active split axis. Dragging the slider previews the layout live; releasing commits the change (cancelling reverts the preview).
+- **New window placement** (`new_window`): Where new tiled windows are inserted in layout order:
+  - **End of stack** (`stack_end`, default): Append to the end of the stack.
+  - **Start of stack** (`stack_start`): Insert immediately after the first visible tiled window.
+  - **As master** (`master`): Insert before the first visible tiled window, demoting the previous master to the start of the stack.
+  - **Before focused window** (`before_focused`): Insert before the focused tiled window (promoting the new window to master when master is focused).
+  - **After focused window** (`after_focused`): Insert after the focused tiled window.
+  Floating, minimized, and parent-hidden windows are skipped when choosing insertion positions; if no tiled window is focused, `before_focused` and `after_focused` fall back to `stack_end`.
+- **Use inherited layout:** Removes only the three known user overrides (`master_percent`, `master_position`, `new_window`) from `~/.config/knave/config.toml` when you click **Save & reload**, restoring the inherited built-in or system-layer defaults while preserving unknown keys and comments. The button is enabled whenever any user override is set—even if its value matches the inherited default.
+
+```toml
+[compositor.layout]
+master_percent = 50        # 10..=90
+master_position = "left"   # "left" | "right" | "top" | "bottom"
+new_window = "stack_end"   # "master" | "stack_start" | "stack_end" | "before_focused" | "after_focused"
+```
+
+Changes under `[compositor.layout]` are live-reloadable via `knave reload`.
+
+> **Config migration:** Flat `master_percent` directly under `[compositor]` has been replaced by `[compositor.layout].master_percent` with no compatibility fallback. Move any existing `master_percent` entry under `[compositor.layout]`.
+
+**Inherited reset vs. per-workspace runtime reset:** **Use inherited layout** clears persistent user overrides in `config.toml`. By contrast, dragging dividers, <kbd>MOD</kbd>+<kbd>Ctrl</kbd>+<kbd>Left</kbd>/<kbd>Right</kbd>, `set-master-position`, and `cycle-master-position` create per-workspace runtime overrides that survive `knave reload` (and clear on restart). On the focused workspace, `reset-master` (<kbd>MOD</kbd>+<kbd>Ctrl</kbd>+<kbd>R</kbd>) resets only the master ratio back to the configured default, whereas `reset-layout` resets the master ratio, master position, and custom stack weights together.
 
 ### Borders, gaps & window effects
 

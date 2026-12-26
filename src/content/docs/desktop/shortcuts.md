@@ -34,10 +34,13 @@ Saved screenshots use local timestamps (`Screenshot_YYYY-MM-DD_HH-MM-SS.png`, ap
 | <kbd>MOD</kbd>+<kbd>F</kbd> | Toggle maximize |
 | <kbd>MOD</kbd>+<kbd>M</kbd> | Minimize focused window |
 | <kbd>MOD</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> | Restore most recently minimized window |
-| <kbd>MOD</kbd>+<kbd>Ctrl</kbd>+<kbd>Left</kbd> / <kbd>Right</kbd> | Resize master split by -5% / +5% |
-| <kbd>MOD</kbd>+<kbd>Ctrl</kbd>+<kbd>R</kbd> | Reset master split to configured default |
+| <kbd>MOD</kbd>+<kbd>Shift</kbd>+<kbd>Return</kbd> | Swap focused tiled window with master (or master with first stack window) |
+| <kbd>MOD</kbd>+<kbd>Ctrl</kbd>+<kbd>Left</kbd> / <kbd>Right</kbd> | Adjust master size by -5% / +5% (positive always grows master) |
+| <kbd>MOD</kbd>+<kbd>Ctrl</kbd>+<kbd>R</kbd> | Reset active workspace's master ratio to configured default (`reset-master`) |
 | <kbd>MOD</kbd>+<kbd>Left Drag</kbd> | Move window (or swap tiled window) |
 | <kbd>MOD</kbd>+<kbd>Right Drag</kbd> | Resize floating window or master split |
+
+`set-master-position` (`left`, `right`, `top`, `bottom`), `cycle-master-position` (`next` or `previous`, defaulting to clockwise `next`), and `reset-layout` (resets ratio, position, and stack weights on the active workspace) are also available as custom bindings or `knave dispatch` actions.
 
 ## Focus & window movement
 
