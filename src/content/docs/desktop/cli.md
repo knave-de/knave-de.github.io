@@ -30,6 +30,7 @@ Customize or override any screenshot shortcut in **Knave Settings → Shortcuts*
 | `knave config path` | Print the active configuration file path (`KNAVE_CONFIG` or `~/.config/knave/config.toml`) |
 | `knave config init` | Create a starter configuration file if one does not exist |
 | `knave config check` | Validate `config.toml` without modifying it (including shortcuts, theme, keyboard map, and environment file) |
+| `knave config migrate` | Update configuration files from an earlier release. This also happens at every login; use `sudo` for files under `/etc/xdg` |
 | `knave config print` | Print the saved configuration file |
 | `knave update --check` | Print the installed and latest published release for your installed channel (`stable` or `nightly`) |
 | `knave update` | Run the installer in the terminal if a newer release is available |
