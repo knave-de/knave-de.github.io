@@ -804,6 +804,18 @@ warn_shadowing_portal_configs() {
     return 0
 }
 
+# Brings the invoking user's configuration up to date with the installed
+# release, so apps work before the next login. The edits are Knave's own, and
+# Knave repeats them for each user at login: a one-click update runs this as
+# root and cannot tell whose files to change.
+migrate_configuration() {
+    local mode=$1 knave=${XDG_BIN_HOME:-$HOME/.local/bin}/knave
+    [[ $mode == system ]] && knave=${PREFIX:-/usr/local}/bin/knave
+    # Older releases have no migrations to run.
+    [[ $("$knave" --help 2>/dev/null) == *'|migrate|'* ]] || return 0
+    "$knave" config migrate || warn "some configuration files were not updated."
+}
+
 install_release() {
     local channel=$1 release=$2 mode=$3 session=$4 dry_run=$5
     local assume_yes=$6 use_deps=$7 use_recommended=$8 use_services=$9
@@ -974,6 +986,7 @@ install_release() {
     as_owner_of "$state" install -Dm644 "$record" "$state/installed"
 
     say "Knave $release installed."
+    migrate_configuration "$mode"
     warn_shadowing_portal_configs "$mode"
     if [[ $mode == user && $session == no ]]; then
         say "The login session was not registered; rerun without --no-session to add it."

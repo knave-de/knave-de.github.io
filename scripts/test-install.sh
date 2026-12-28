@@ -266,6 +266,34 @@ order=$(awk '{print $1}' "$work/home/data/calls.log" | paste -sd' ')
 grep -qx 'knave --system --uninstall' "$work/home/data/calls.log" && ok "uninstall passes the recorded flags"
 [[ -z $(ls -A "$work/home/data/fake") && ! -e $state ]] && ok "uninstall removes components and state"
 
+# Configuration migration is Knave's own command; the installer only runs it.
+fake_knave() {
+    mkdir -p "$1"
+    cat >"$1/knave" <<SH
+#!/usr/bin/env bash
+if [[ \$1 == --help ]]; then printf 'knave config $2\n'; exit; fi
+printf '%s\n' "\$*" >>"$work/home/data/knave-calls.log"
+exit $3
+SH
+    chmod 755 "$1/knave"
+}
+reset_home
+fake_knave "$work/prefix/bin" 'path|init|check|migrate|print' 0
+run >"$work/out" 2>&1 || fail "install with migration: $(cat "$work/out")"
+[[ $(cat "$work/home/data/knave-calls.log") == "config migrate" ]] && ok "runs the installed knave's configuration migration"
+reset_home
+fake_knave "$work/home/.local/bin" 'path|init|check|migrate|print' 0
+run --user >"$work/out" 2>&1 || fail "user install with migration: $(cat "$work/out")"
+[[ $(cat "$work/home/data/knave-calls.log") == "config migrate" ]] && ok "--user migrates with the user's knave"
+reset_home
+fake_knave "$work/prefix/bin" 'path|init|check|migrate|print' 1
+run >"$work/out" 2>&1 || fail "a failed migration must not fail the install: $(cat "$work/out")"
+grep -q 'some configuration files were not updated' "$work/out" && ok "a failed migration only warns"
+reset_home
+fake_knave "$work/prefix/bin" 'path|init|check|print' 1
+run >"$work/out" 2>&1 || fail "install of a release without migrations: $(cat "$work/out")"
+[[ ! -e $work/home/data/knave-calls.log ]] && ! grep -q 'were not updated' "$work/out" && ok "a release without migrations is left alone"
+
 # --user: no root, per-user prefix, and knave registers the session unless told not to.
 reset_home
 run --user >/dev/null 2>&1 || fail "--user install"
